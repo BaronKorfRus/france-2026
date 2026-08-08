@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Франция 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
+<style>
+:root{
+  --bg:#FAF8F4; --card:#F3EEE7; --surface:#fff; --border:#D9D2C7;
+  --text:#1F2430; --muted:#6E6A64;
+  --burgundy:#8C1C13; --blue:#1D4E89;
+  --orange:#D97A3A; --green:#5E7D4D; --gold:#C9A227;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:14px;}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px;}
+a{color:var(--blue);}
+
+/* ── Hero ── */
+.hero{background:var(--text);color:var(--bg);padding:30px 0 22px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:0;left:0;width:100%;height:4px;
+  background:linear-gradient(90deg,#002395 33.33%,#fff 33.33%,#fff 66.66%,#ED2939 66.66%);}
+.hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;margin:0 0 5px;font-weight:700;line-height:1.15;}
+.hero .sub{font-size:13px;opacity:.72;margin:0 0 2px;}
+.hero .fam{font-size:11.5px;opacity:.52;margin:0 0 14px;}
+.hero .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.badge{background:rgba(250,248,244,.12);border:1px solid rgba(250,248,244,.22);border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:600;}
+.badge.warn{background:rgba(217,122,58,.18);border-color:rgba(217,122,58,.4);color:#F5C09A;}
+
+/* ── Mini Calendar ── */
+.cal-nav{
+  position:sticky;top:0;z-index:50;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:8px 10px 6px;
+}
+.cal-month-row{display:flex;padding:0 2px 3px;}
+.cal-mlabel{flex:7;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:center;}
+.cal-row{display:flex;gap:3px;margin-bottom:3px;}
+.cal-row:last-child{margin-bottom:0;}
+.cal-cell{
+  flex:1;text-align:center;cursor:pointer;border-radius:7px;
+  padding:4px 2px;transition:background .1s;
+}
+.cal-cell:hover{background:var(--card);}
+.cal-cell.inactive{opacity:.35;cursor:default;pointer-events:none;}
+.cal-dow{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);line-height:1;}
+.cal-date{font-size:15px;font-weight:700;line-height:1.3;}
+.cal-cell.paris .cal-date{color:var(--blue);}
+.cal-cell.warn  .cal-date{color:var(--orange);}
+.cal-cell.norm  .cal-date{color:var(--burgundy);}
+.cal-row-sep{width:1px;background:var(--border);margin:0 1px;}
+
+/* ── Sections ── */
+section{padding:18px 0;}
+h2.section-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;color:var(--text);margin:0 0 8px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.section-sub{font-size:12px;color:var(--muted);margin:-2px 0 14px;line-height:1.4;}
+
+/* ── Map ── */
+#map{height:52vh;min-height:300px;width:100%;}
+.map-note{font-size:11px;color:var(--muted);padding:5px 16px 0;}
+.leaflet-popup-content{font-size:13px;line-height:1.4;}
+.pop-title{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:15px;margin-bottom:2px;}
+.pop-sub{color:var(--muted);font-size:11.5px;margin-bottom:5px;}
+.pop-link{font-weight:600;font-size:12px;color:var(--burgundy);text-decoration:none;}
+.num-marker{background:var(--burgundy);color:var(--bg);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;font-size:12px;border:2px solid var(--bg);box-shadow:0 1px 5px rgba(0,0,0,.4);}
+.num-marker.warn{background:var(--orange);}
+.num-marker.paris{background:var(--blue);}
+.dot-marker{background:var(--blue);border-radius:50%;width:10px;height:10px;border:2px solid var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.35);}
+.home-marker{background:var(--gold);color:var(--bg);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;border:2px solid var(--bg);box-shadow:0 1px 5px rgba(0,0,0,.4);}
+
+/* ── Region labels ── */
+.region-label{font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin:16px 0 7px;display:flex;align-items:center;gap:8px;}
+.region-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── Day cards ── */
+details.day{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:7px;overflow:hidden;scroll-margin-top:110px;}
+details.day[open]{border-color:#C4B9AC;}
+details.day summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:9px;user-select:none;}
+details.day summary::-webkit-details-marker{display:none;}
+.day-num{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--burgundy);color:var(--bg);font-family:'Inter',sans-serif;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.day-num.warn{background:var(--orange);}
+.day-num.paris{background:var(--blue);}
+.day-head{flex:1;min-width:0;}
+.day-date{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.day-title{font-size:13.5px;font-weight:600;color:var(--text);margin-top:1px;line-height:1.3;}
+.day-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.chev{color:var(--muted);font-size:11px;flex-shrink:0;transition:transform .15s;}
+details.day[open] .chev{transform:rotate(180deg);}
+.day-body{padding:2px 12px 13px;}
+.info-line{font-weight:600;color:var(--blue);font-size:13px;margin:6px 0 7px;}
+.transfer-line{font-size:12.5px;font-weight:600;color:var(--orange);background:#FDF3EA;border:1px solid #F0D5B8;border-radius:7px;padding:7px 10px;margin:6px 0 9px;line-height:1.4;}
+.pre-line{font-size:12.5px;color:var(--muted);font-style:italic;margin:5px 0;}
+
+/* ── Place items ── */
+ul.places{list-style:none;margin:0;padding:0;}
+ul.places li{padding:8px 0;border-top:1px solid var(--card);font-size:13px;line-height:1.4;display:flex;align-items:flex-start;gap:0;}
+ul.places li:first-child{border-top:none;}
+ul.places li .ptext{flex:1;}
+.pname{font-weight:700;color:var(--text);}
+.prating{color:var(--muted);font-size:11.5px;}
+.pdur{color:var(--green);font-weight:700;font-size:11.5px;margin-left:3px;}
+.pdesc{display:block;margin-top:2px;color:#444;font-size:12.5px;}
+
+/* tappable place (with detail) */
+ul.places li.has-detail{cursor:pointer;border-radius:8px;margin:0 -6px;padding:8px 6px;}
+ul.places li.has-detail:hover,
+ul.places li.has-detail:active{background:var(--card);}
+ul.places li.has-detail .pmore{
+  flex-shrink:0;margin-top:2px;margin-left:8px;
+  color:var(--burgundy);font-size:18px;font-weight:300;line-height:1;
+  opacity:.6;transition:opacity .15s;
+}
+ul.places li.has-detail:hover .pmore{opacity:1;}
+
+.note-after{font-size:12px;color:var(--muted);font-style:italic;margin-top:9px;line-height:1.4;}
+
+/* ── Open questions ── */
+.qcard{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:8px;padding:10px 13px;margin-bottom:7px;}
+.qcard b{display:block;color:var(--text);font-size:13.5px;margin-bottom:3px;font-weight:700;}
+.qcard span{color:var(--muted);font-size:13px;line-height:1.4;}
+
+footer{padding:22px 0 40px;text-align:center;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);margin-top:8px;}
+
+/* ── Detail overlay (bottom sheet) ── */
+.detail-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(31,36,48,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.detail-overlay.open{opacity:1;pointer-events:all;}
+.detail-panel{
+  position:absolute;bottom:0;left:0;right:0;
+  max-width:640px;margin:0 auto;
+  background:var(--surface);border-radius:18px 18px 0 0;
+  max-height:90vh;overflow-y:auto;overscroll-behavior:contain;
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.32,.72,0,1);
+  -webkit-overflow-scrolling:touch;
+}
+.detail-overlay.open .detail-panel{transform:translateY(0);}
+.detail-drag{width:36px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 4px;}
+.detail-img{width:100%;height:200px;object-fit:cover;display:block;background:var(--card);}
+.detail-img.loading{display:none;}
+.detail-img-ph{width:100%;height:180px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--border);}
+.detail-body{padding:14px 16px 0;}
+.detail-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:700;color:var(--text);margin:0 0 2px;line-height:1.15;}
+.detail-name-en{font-size:12px;color:var(--muted);margin:0 0 4px;}
+.detail-meta-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.detail-rating{font-size:13px;color:var(--muted);}
+.detail-dur{font-size:13px;color:var(--green);font-weight:700;}
+.detail-addr{font-size:12.5px;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:5px;}
+.detail-addr::before{content:'📍';font-size:13px;}
+
+/* Metro section */
+.detail-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 8px;}
+.metro-stop{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:7px;font-size:12.5px;}
+.metro-walk{color:var(--muted);font-size:12px;}
+.metro-sname{font-weight:600;color:var(--text);}
+.metro-lines{display:flex;gap:4px;margin-left:2px;}
+.mline{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;
+  font-size:10px;font-weight:800;font-family:'Inter',sans-serif;
+  flex-shrink:0;
+}
+
+/* Mini map inside detail */
+.detail-map-wrap{margin:12px 0;border-radius:10px;overflow:hidden;}
+#detail-map{height:160px;width:100%;}
+
+/* Metro stop as tappable link */
+.metro-stop-link{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  margin-bottom:7px;padding:9px 11px;
+  background:var(--card);border-radius:9px;
+  text-decoration:none;color:var(--text);
+  border:1px solid var(--border);
+  -webkit-tap-highlight-color:rgba(0,0,0,.06);
+  transition:background .1s;
+}
+.metro-stop-link:active{background:var(--border);}
+.metro-walk{font-size:11.5px;color:var(--muted);}
+.metro-sname{font-weight:600;font-size:13px;}
+.metro-lines{display:flex;gap:4px;margin-left:auto;}
+
+/* Info cards — vertical blocks */
+.detail-cards-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 0 8px;}
+.detail-cards-stack{display:flex;flex-direction:column;gap:8px;}
+.info-card{
+  background:var(--card);border-radius:10px;padding:11px 13px;
+  display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;
+  column-gap:10px;row-gap:2px;align-items:start;
+}
+.ic-icon{font-size:19px;line-height:1.5;grid-row:1/3;}
+.ic-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);}
+.ic-text{font-size:13px;color:var(--text);line-height:1.55;}
+
+/* Tourist guide section */
+.guide-sep{height:1px;background:var(--border);margin:16px 0;}
+.guide-section-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;font-weight:700;color:var(--text);margin:0 0 10px;}
+.guide-img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:10px;display:block;background:var(--card);}
+.guide-img.hidden{display:none;}
+.guide-text{font-size:13px;line-height:1.65;color:#333;margin:0 0 12px;}
+.guide-facts{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px;}
+.guide-fact{font-size:12.5px;line-height:1.5;color:var(--text);padding:7px 10px;background:var(--card);border-radius:8px;}
+.guide-yt-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+.guide-yt{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  background:#fff0f0;border:1px solid #ffcdd2;
+  font-size:13px;font-weight:600;color:#c62828;text-decoration:none;
+  line-height:1.3;
+}
+
+.detail-maps-link{
+  display:block;text-align:center;padding:13px;
+  font-size:13px;font-weight:600;color:var(--blue);
+  border-top:1px solid var(--border);margin-top:4px;
+  text-decoration:none;
+}
+
+.detail-close-btn{
+  position:absolute;top:14px;right:14px;z-index:10;
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(31,36,48,.12);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--text);
+}
+
+@media(min-width:520px){
+  .hero h1{font-size:36px;}
+  #map{height:58vh;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Франция 2026</h1>
+    <p class="sub">6 — 25 августа · 20 дней · прилёт в Париж 07.08 вечером</p>
+    <p class="fam">2 взрослых + дети 17, 13, 7 · вылет из МСК 06.08 · авто с 12.08 · вылет в Стамбул 24.08, домой 25.08</p>
+    <div class="badges">
+      <span class="badge">20 дней</span>
+      <span class="badge">10 городов</span>
+      <span class="badge">~2 400 км на авто</span>
+      <span class="badge warn">⚠ 2 перегона &gt; 300 км</span>
+    </div>
+  </div>
+</div>
+
+<nav class="cal-nav" id="cal-nav"></nav>
+
+<section style="padding-top:14px;padding-bottom:0;">
+  <div class="wrap">
+    <h2 class="section-title">🗺 Маршрут</h2>
+    <p class="section-sub">Пронумерованы ночёвки. Синие точки — ключевые достопримечательности. Нажмите для деталей.</p>
+  </div>
+  <div id="map"></div>
+  <p class="map-note">Карта: OpenStreetMap / Leaflet</p>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="section-title">📅 По дням</h2>
+    <div id="timeline"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="section-title">❗ Что решить до поездки</h2>
+    <div id="openq"></div>
+  </div>
+</section>
+
+<footer></footer>
+
+<!-- Detail bottom sheet -->
+<div class="detail-overlay" id="detail-overlay" onclick="handleOverlayClick(event)">
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-drag"></div>
+    <button class="detail-close-btn" onclick="closeDetail()">✕</button>
+    <img class="detail-img loading" id="detail-img" alt="">
+    <div class="detail-img-ph" id="detail-img-ph">🏛</div>
+    <div class="detail-body">
+      <h3 class="detail-name" id="detail-name"></h3>
+      <p class="detail-name-en" id="detail-name-en"></p>
+      <div class="detail-meta-row">
+        <span class="detail-rating" id="detail-rating"></span>
+        <span class="detail-dur" id="detail-dur"></span>
+      </div>
+      <p class="detail-addr" id="detail-addr"></p>
+
+      <div class="detail-section-title">Как добраться</div>
+      <div id="detail-metro"></div>
+
+      <div class="detail-map-wrap">
+        <div id="detail-map"></div>
+      </div>
+
+      <div class="detail-cards-label">Детали</div>
+      <div class="detail-cards-stack" id="detail-cards"></div>
+
+      <div class="guide-sep"></div>
+      <div id="detail-guide"></div>
+
+      <a class="detail-maps-link" id="detail-gmaps" href="#" target="_blank" rel="noopener">
+        Открыть в Google Maps →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════
+   PLACE DETAILS DATA (currently: Day 1 places)
+═══════════════════════════════════════════════════ */
+const METRO_COLORS = {
+  "1":"#FFCD00","2":"#003CA6","3":"#837902","4":"#CF009E","5":"#FF7E2E",
+  "6":"#6ECA97","7":"#FA8DC9","8":"#C77CB0","9":"#B6BD00","10":"#C9910D",
+  "11":"#704B1C","12":"#007852","13":"#6EC4E8","14":"#62259D",
+};
+const METRO_TEXT = {
+  "1":"#000","2":"#fff","3":"#fff","4":"#fff","5":"#fff",
+  "6":"#000","7":"#000","8":"#000","9":"#000","10":"#fff",
+  "11":"#fff","12":"#fff","13":"#000","14":"#fff",
+};
+
+const placeDetailsData = {
+  louvre: {
+    name:"Лувр",
+    nameEn:"Musée du Louvre",
+    rating:"4,7★ (369 021 отзывов)",
+    duration:"2–2,5 ч",
+    lat:48.8606, lng:2.3376,
+    address:"Rue de Rivoli, 75001 Paris",
+    wikiTitle:"Louvre",
+    guideImgTitle:"Winged Victory of Samothrace",
+    gmaps:"https://maps.google.com/?q=Musée+du+Louvre,Paris",
+    imgEmoji:"🏛",
+    metro:[
+      { walk:"3 мин", name:"Palais Royal–Musée du Louvre", lines:["1","7"],
+        lat:48.8638, lng:2.3367,
+        gmaps:"https://www.google.com/maps/search/?api=1&query=48.8638,2.3367" }
+    ],
+    cards:[
+      { icon:"🕘", title:"Часы работы",
+        text:"Ср–пн 9:00–18:00\nСр и пт — до 21:45\nЗакрыт по вторникам, 1 января, 1 мая, 25 декабря" },
+      { icon:"🎟", title:"Билеты",
+        text:"22 € онлайн (рекомендуем — без очереди)\nДо 18 лет — бесплатно\nОнлайн-билет позволяет войти через отдельный вход" },
+      { icon:"💡", title:"Советы",
+        text:"Джоконда — зал 711, крыло Denon, 2 этаж\nС утра (9:00–10:30) заметно свободнее\nЛучше выбрать 2–3 крыла вместо попытки обойти всё" },
+      { icon:"👶", title:"С детьми",
+        text:"Аудиогид на русском — бесплатное приложение «Лувр»\nДетский маршрут-квест на сайте музея\nИнтерактивная зона у Пирамиды во дворе" },
+    ],
+    guide:{
+      text:"Лувр — крупнейший художественный музей мира и бывший королевский дворец. Крепость здесь была основана в 1190 году Филиппом II. С XIV века дворец стал главной королевской резиденцией, пока Людовик XIV не переехал в Версаль в 1682 году. В 1793 году, в разгар Революции, Конвент открыл Лувр для публики.\n\nВ 1989 году архитектор Ей Ом Пэй возвёл стеклянную Пирамиду — новый центральный вход. Сегодня это узнаваемый символ музея и всего Парижа.",
+      facts:[
+        "🖼 В коллекции 480 000+ предметов — выставлено лишь 35 000, около 7%",
+        "🕵️ В 1911 году Джоконду украли прямо из музея — нашли через 2 года в Италии",
+        "📐 Пирамида состоит из 673 стёкол (не 666 — это городская легенда)",
+        "🏰 Лувр 400 лет был королевским дворцом до переезда двора в Версаль",
+        "🎨 Здесь три «суперзвезды»: Джоконда, Венера Милосская и Ника Самофракийская",
+      ],
+      yt:[{t:"Первый раз в Лувре: подробный маршрут",u:"NtqKGiH_s_o"},{t:"Лувр: главные советы перед посещением",u:"u9QLzVFMB9M"},{t:"Лувр — подробный обзор музея",u:"OwTmbENoiPA"}],
+    }
+  },
+  notredame: {
+    name:"Нотр-Дам + Остров Сите",
+    nameEn:"Cathédrale Notre-Dame de Paris",
+    rating:"4,7★",
+    duration:"1 ч",
+    lat:48.8530, lng:2.3499,
+    address:"6 Parvis Notre-Dame – Pl. Jean-Paul II, 75004 Paris",
+    wikiTitle:"Notre-Dame de Paris",
+    guideImgTitle:"Rose window Notre-Dame de Paris",
+    gmaps:"https://maps.google.com/?q=Notre-Dame+de+Paris",
+    imgEmoji:"⛪",
+    metro:[
+      { walk:"2 мин", name:"Cité", lines:["4"],
+        lat:48.8554, lng:2.3472,
+        gmaps:"https://www.google.com/maps/search/?api=1&query=48.8554,2.3472" },
+      { walk:"5 мин", name:"Saint-Michel", lines:["4"],
+        lat:48.8534, lng:2.3448,
+        gmaps:"https://www.google.com/maps/search/?api=1&query=48.8534,2.3448" }
+    ],
+    cards:[
+      { icon:"🕘", title:"Часы работы",
+        text:"Пн–пт 8:00–18:45, Сб 8:00–19:15\nВс 14:30–19:30\nОткрыт с декабря 2024 после реставрации — актуальные часы на сайте" },
+      { icon:"🎟", title:"Билеты",
+        text:"Вход в собор — бесплатно\nБашни (вид на Париж): ~15 €, только онлайн\nКрипта Археа: ~7 €\nБашни бронировать заранее — мест мало" },
+      { icon:"💡", title:"Советы",
+        text:"Интерьер после реставрации 2024 — как новый, многое обновлено\nСент-Шапель в 5 мин — обязательно; там лучшие витражи в Европе\nВид на собор с набережной Île Saint-Louis — лучший ракурс для фото" },
+      { icon:"👶", title:"С детьми",
+        text:"Площадь перед собором теперь пешеходная — удобно с детьми\nОстров Сите компактен и безопасен для прогулки\nГаргульи видны снизу — дети в восторге" },
+    ],
+    guide:{
+      text:"Строительство Нотр-Дам началось в 1163 году при епископе Морисе де Сюлли и завершилось спустя 182 года — в 1345-м. Готическая архитектура с системой аркбутанов и огромными розами-витражами была революцией для своего времени.\n\nВ 1831 году Виктор Гюго опубликовал роман «Собор Парижской Богоматери» специально чтобы привлечь внимание к разрушавшемуся зданию. 15 апреля 2019 года пожар уничтожил деревянный каркас кровли «Лес» — дуб XIII века — и обрушил шпиль. Реставрация с участием 45 стран завершилась в декабре 2024 года.",
+      facts:[
+        "🕯 13 миллионов посетителей в год — больше, чем у Эйфелевой башни",
+        "🎵 9 000 труб в органе — один из крупнейших органов Европы",
+        "🐝 На крыше живут пчёлы — их мёд продаётся как «Parisian Honey»",
+        "🌹 Три розы-витража: западная (XIII в.) и две боковые — сохранились в оригинале",
+        "🔥 При пожаре 2019 был спасён терновый венец Христа — главная реликвия собора",
+      ],
+      yt:[{t:"Нотр-Дам изнутри: эмоциональное путешествие",u:"egUpKWI5arO"},{t:"Собор Парижской Богоматери — история и архитектура",u:"PomGw_7Rnwc"}],
+    }
+  },
+  tuileries: {
+    name:"Сад Тюильри",
+    nameEn:"Jardin des Tuileries",
+    rating:"4,6★ (117 993 отзывов)",
+    duration:"45 мин",
+    lat:48.8634, lng:2.3274,
+    address:"113 Rue de Rivoli, 75001 Paris",
+    wikiTitle:"Tuileries Garden",
+    guideImgTitle:"Musée de l'Orangerie",
+    gmaps:"https://maps.google.com/?q=Jardin+des+Tuileries,Paris",
+    imgEmoji:"🌳",
+    metro:[
+      { walk:"1 мин", name:"Tuileries", lines:["1"],
+        lat:48.8636, lng:2.3281,
+        gmaps:"https://www.google.com/maps/search/?api=1&query=48.8636,2.3281" },
+      { walk:"4 мин", name:"Concorde", lines:["1","8","12"],
+        lat:48.8655, lng:2.3212,
+        gmaps:"https://www.google.com/maps/search/?api=1&query=48.8655,2.3212" }
+    ],
+    cards:[
+      { icon:"🕘", title:"Часы работы",
+        text:"Апрель–сентябрь: 7:00–23:00\nОктябрь–март: 7:30–19:30\nВход свободный круглый год" },
+      { icon:"🎟", title:"Вход",
+        text:"Сад — бесплатно\nМузей Оранжери (Моне, Руссо, Пикассо): 12,50 €\nМузей Же-де-Пом (фотография): 12 €\nОба — на западном конце сада" },
+      { icon:"💡", title:"Советы",
+        text:"Плетёные кресла у фонтанов — бесплатны и свободно двигаются\nСад лежит на «Исторической оси»: Лувр → пл. Согласия → Елисейские Поля\nЛетом работают кафе под открытым небом" },
+      { icon:"👶", title:"С детьми",
+        text:"В июле — Тюильрийская ярмарка с каруселями и колесом обозрения\nМодели парусников в аренду — пускать по круглому фонтану\nОткрытые газоны и тень под каштанами" },
+    ],
+    guide:{
+      text:"Сад разбит в 1564 году по приказу Екатерины Медичи рядом с её новым дворцом Тюильри. Изначально — закрытый королевский сад. В 1664 году Андре Ленотр (создатель Версальских садов) перепланировал его в регулярном французском стиле с геометрическими аллеями и круглыми бассейнами.\n\nПосле Революции 1792 года сад впервые открылся для публики. Дворец Тюильри сгорел в 1871 году во время Парижской Коммуны и был снесён — остался только сад. В XIX веке здесь проходили первые публичные выставки импрессионистов.",
+      facts:[
+        "🌿 25 гектаров в самом центре Парижа — один из крупнейших городских парков",
+        "🪑 Плетёные кресла бесплатны и существуют здесь с XIX века",
+        "🎨 Моне написал «Кувшинки» специально для Музея Оранжери на краю сада",
+        "📐 Сад является частью «Исторической оси» Парижа — от Лувра до Ла-Дефанс",
+        "⛵ Арендованные модели яхт пускают по фонтанам — детская традиция с 1920-х",
+      ],
+      yt:[{t:"Дворец и сад Тюильри, Оранжери и Же де Пом",u:"JeXHiLyA3nA"},{t:"Сад Тюильри — Paris: Tuileries Garden",u:"Bap3Ptrq3OU"},{t:"4К прогулка по саду Тюильри #Париж",u:"wpr_m-d3rbs"}],
+    }
+  },
+
+// ── День 2 ───────────────────────────────────────
+concorde:{
+  name:"Обелиск Луксора",nameEn:"Place de la Concorde",rating:"4,7★",duration:"15 мин",
+  lat:48.8656,lng:2.3212,address:"Place de la Concorde, 75008 Paris",
+  wikiTitle:"Luxor Obelisks",guideImgTitle:"Place de la Concorde",
+  gmaps:"https://maps.google.com/?q=Place+de+la+Concorde,Paris",imgEmoji:"🏛",
+  transport:[{icon:"🚇",walk:"1 мин",name:"Concorde",lines:["1","8","12"],lat:48.8655,lng:2.3212,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8655,2.3212"}],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Площадь открыта круглосуточно\nВечером обелиск подсвечивается\nУтром меньше трафика — лучше для фото"},
+    {icon:"🎟",title:"Вход",text:"Бесплатно — обелиск и площадь\nПрогулочный катер (Bateaux Mouches) — причал рядом: ~17 €\nОранжери в 5 мин: 12,50 €"},
+    {icon:"💡",title:"Советы",text:"С площади открывается весь «Исторический осьминог»: Лувр, Арка, Монмартр\nФонтаны работают с апреля по октябрь\nХорошая точка для общей ориентации в городе"},
+    {icon:"👶",title:"С детьми",text:"Большие пространства — дети могут бегать\nИероглифы на обелиске рассматривать снизу вверх — увлекательно\nФотогеничные фонтаны с купидонами"},
+  ],
+  guide:{
+    text:"Обелиск в центре площади Согласия был вывезен из египетского Луксора в 1829 году. Ему 3300 лет — он стоял у входа в храм Рамсеса II. Египет подарил его Франции при Мухаммеде Али. Транспортировка 230-тонного монолита заняла три года на специально построенном корабле.\n\nНа постаменте выгравированы чертежи самого процесса доставки. В 1998 году Египет подарил Франции позолоченный наконечник-пирамидион, венчающий обелиск. Площадь Согласия была местом гильотины во время Революции — здесь казнили Людовика XVI и Марию-Антуанетту.",
+    facts:["⏳ Обелиску 3 300 лет — старше большинства европейских памятников","⚖️ Весит 230 тонн — доставляли специальным кораблём три года","🔪 В 1793 году здесь работала гильотина — казнь Людовика XVI","📐 Высота 23 м + постамент = ~33 м над уровнем площади","🔺 Позолоченный наконечник добавлен в 1998 году — подарок Египта"],
+    yt:[{t:"Прогулка по саду Тюильри и площади Конкорд",u:"EZaTthonW7E"},{t:"Площадь Конкорд: казни, Обелиск из Египта, секреты Парижа",u:"3ZGilYyokBM"}],
+  }
+},
+champs:{
+  name:"Авеню Елисейских Полей",nameEn:"Champs-Élysées",rating:"4,7★ (6 309)",duration:"1–1,5 ч",
+  lat:48.8698,lng:2.3078,address:"Avenue des Champs-Élysées, 75008 Paris",
+  wikiTitle:"Champs-Élysées",guideImgTitle:"Champs-Élysées at night Paris",
+  gmaps:"https://maps.google.com/?q=Champs+Elysees,Paris",imgEmoji:"🛍",
+  transport:[
+    {icon:"🚇",walk:"2 мин",name:"George V",lines:["1"],lat:48.8727,lng:2.3003,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8727,2.3003"},
+    {icon:"🚇",walk:"3 мин",name:"Champs-Élysées–Clemenceau",lines:["1","13"],lat:48.8663,lng:2.3129,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8663,2.3129"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Когда идти",text:"Утром (~9:00) меньше людей и машин\nВечер пятницы — самый оживлённый\nЛетом работает рождественская ярмарка (ноябрь–декабрь)"},
+    {icon:"🎟",title:"Расходы",text:"Прогулка — бесплатно\nКафе на проспекте: дорогие (кофе ~8–12 €)\nЛучше поесть на параллельных улицах (rue de Berri и др.)"},
+    {icon:"💡",title:"Советы",text:"Пройти весь проспект: 1,9 км от пл. Согласия до Арки\nМагазины: Fnac, Zara, H&M, Louis Vuitton — всё здесь\nВ конце ждёт Триумфальная арка"},
+    {icon:"👶",title:"С детьми",text:"Широкие тротуары — комфортно с коляской\nMarché des Champs-Élysées: небольшой крытый рынок/галерея\nМороженое и крепы у уличных торговцев"},
+  ],
+  guide:{
+    text:"Елисейские Поля (Champs-Élysées, буквально «Елисейские поля» из греческой мифологии) — самый известный проспект мира. В 1667 году Андре Ленотр продолжил ось Тюильрийского сада на запад, создав аллею через поля и болота. Постепенно здесь появились кафе, театры и роскошные особняки.\n\nПроспект длиной 1,9 км соединяет площадь Согласия с площадью Шарля де Голля. С XIX века это главная парадная улица страны — здесь проходят военные парады 14 июля и финиш Тур де Франс.",
+    facts:["🚴 Финиш Тур де Франс проходит по Елисейским Полям каждый год","🎖 14 июля — военный парад по всей длине проспекта","💰 Самая дорогая торговая улица Европы по аренде помещений","🌳 400 платанов образуют зелёную аллею на всём протяжении","🎬 Главный кинотеатр Парижа — UGC Normandie — находится здесь"],
+    yt:[{t:"Прогулка по Елисейским полям — Зоткингид",u:"zhN87XjariA"},{t:"Елисейские поля в Париже",u:"xNr-cx2K6SA"},{t:"Елисейские поля — главная улица Парижа",u:"BOXv4K4F79w"}],
+  }
+},
+arc_triomphe:{
+  name:"Триумфальная арка",nameEn:"Arc de Triomphe",rating:"4,7★ (292 827)",duration:"30–45 мин",
+  lat:48.8738,lng:2.2950,address:"Place Charles de Gaulle, 75008 Paris",
+  wikiTitle:"Arc de Triomphe, Paris",guideImgTitle:"Arc de Triomphe aerial view",
+  gmaps:"https://maps.google.com/?q=Arc+de+Triomphe,Paris",imgEmoji:"🏛",
+  transport:[{icon:"🚇",walk:"1 мин",name:"Charles de Gaulle–Étoile",lines:["1","2","6"],lat:48.8738,lng:2.2950,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8738,2.2950"}],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Апрель–сентябрь: 10:00–23:00\nОктябрь–март: 10:00–22:30\nПоследний вход за 45 мин до закрытия"},
+    {icon:"🎟",title:"Билеты",text:"€13 взрослые, бесплатно до 18 лет (гражданам ЕС)\nBilletweb или Paris Museum Pass\nПодняться наверх: 284 ступени"},
+    {icon:"💡",title:"Советы",text:"Переход к арке только через подземный переход — не пытайтесь пересечь площадь!\n12 авеню расходятся звездой — вид с крыши феноменальный\nВечером — лучший вид на Елисейские Поля с огнями"},
+    {icon:"👶",title:"С детьми",text:"284 ступени — хорошая физическая нагрузка для детей\nВид с крыши — захватывающий, дети в восторге\nВечно Горящий огонь у основания — впечатляет"},
+  ],
+  guide:{
+    text:"Наполеон Бонапарт заказал арку в 1806 году после победы под Аустерлицем — в честь французской армии. Строительство велось с перерывами и завершилось лишь в 1836 году, уже после смерти Наполеона. В 1840 году именно через арку прошла траурная процессия с его прахом.\n\nС 1920 года под аркой горит Вечный огонь — мемориал Неизвестному солдату Первой мировой. Каждый вечер в 18:30 ветеранские организации проводят церемонию у огня. Крыша арки — лучшая смотровая площадка для вида на Елисейские Поля.",
+    facts:["🕯 Вечный огонь горит с 1923 года без перерыва","📐 Высота 50 м, ширина 45 м — крупнейшая триумфальная арка в мире","🚗 Площадь Звезды — 12 авеню расходятся из единого центра","🎖 Барельефы на арке изображают 128 битв наполеоновских войн","⚰️ В 1840 году через арку прошёл траурный кортеж с прахом Наполеона"],
+    yt:[{t:"Прогулка по Елисейским полям. Обзор Триумфальной Арки",u:"jOKpNyb1Jq8"},{t:"Триумфальная Арка и Елисейские поля Парижа",u:"_RasOYtrI5k"}],
+  }
+},
+eiffel:{
+  name:"Эйфелева башня",nameEn:"Tour Eiffel",rating:"4,6★ (222 186)",duration:"1,5–2,5 ч",
+  lat:48.8584,lng:2.2945,address:"Champ de Mars, 5 Av. Anatole France, 75007 Paris",
+  wikiTitle:"Eiffel Tower",guideImgTitle:"Eiffel Tower close up",
+  gmaps:"https://maps.google.com/?q=Eiffel+Tower,Paris",imgEmoji:"🗼",
+  transport:[
+    {icon:"🚇",walk:"10 мин",name:"Bir-Hakeim",lines:["6"],lat:48.8546,lng:2.2895,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8546,2.2895"},
+    {icon:"🚇",walk:"12 мин",name:"Trocadéro",lines:["6","9"],lat:48.8631,lng:2.2883,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8631,2.2883"},
+    {icon:"🚆",walk:"5 мин",name:"RER C: Champ de Mars–Tour Eiffel",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=48.8553,2.2914"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Июль–август: 9:00–00:45\nОстальное время: 9:30–23:45\nЛифт на 2-й этаж: с 9:00, на вершину: с 9:30"},
+    {icon:"🎟",title:"Билеты",text:"Вершина (лифт): €29,40 взрослые\n2-й этаж (лифт): €18,80\nЛестница до 2 этажа: €11,80 (быстрее!)\nДО 18 лет: €7,40–14,90\nБронировать онлайн заранее — живая очередь часами"},
+    {icon:"💡",title:"Советы",text:"Онлайн-билет — вход через отдельную линию, без долгого ожидания\nЛестница до 2 этажа быстрее лифта в час пик\nВид с Трокадеро (через Сену) — лучший ракурс для фото\nВечернее световое шоу — каждый час после темноты, 5 минут"},
+    {icon:"👶",title:"С детьми",text:"Дети до 4 лет поднимаются бесплатно\nПодъём по лестнице — отличное приключение\nМарсово поле у основания — отличная лужайка для пикника\nВечером световое шоу — дети в восторге"},
+  ],
+  guide:{
+    text:"Густав Эйфель построил башню для Всемирной выставки 1889 года — к столетию Французской революции. Изначально её планировали снести через 20 лет как временную конструкцию. Спасла башню... радиоантенна: в 1898 году она стала первой радиомачтой Парижа, что сделало её незаменимой.\n\nБашня высотой 330 метров была самым высоким сооружением мира 41 год (1889–1930), пока не была построена нью-йоркская Крайслер-билдинг. Сегодня это самая посещаемая платная достопримечательность мира — около 7 миллионов человек в год.",
+    facts:["🏗 Построена за 2 года, 2 месяца и 5 дней — рекордная скорость для XIX века","📡 Спасла башню радиоантенна — иначе её снесли бы в 1909 году","🌡 Летом башня вырастает на 15–18 см из-за теплового расширения металла","🎨 Эйфель оставил себе квартиру на вершине — отказывался сдавать её за любые деньги","💡 Вечернее световое шоу — 20 000 лампочек мигают каждый час после заката"],
+    yt:[{t:"704 ступени Эйфелевой башни — покоряем пешком!",u:"32Bau_c5c_A"},{t:"Экскурсия на Эйфелеву башню",u:"Jc13WJ_snFM"},{t:"Прогулка у Эйфелевой башни — Зоткингид",u:"OBWFHnwg0BM"}],
+  }
+},
+// ── День 3 ───────────────────────────────────────
+luxembourg:{
+  name:"Люксембургский сад",nameEn:"Jardin du Luxembourg",rating:"4,7★ (126 415)",duration:"45 мин – 1 ч",
+  lat:48.8462,lng:2.3372,address:"Rue de Médicis, 75006 Paris",
+  wikiTitle:"Luxembourg Gardens",guideImgTitle:"Luxembourg Palace Paris",
+  gmaps:"https://maps.google.com/?q=Jardin+du+Luxembourg,Paris",imgEmoji:"🌿",
+  transport:[
+    {icon:"🚆",walk:"3 мин",name:"RER B: Luxembourg",lines:[],lat:48.8467,lng:2.3396,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8467,2.3396"},
+    {icon:"🚇",walk:"8 мин",name:"Odéon",lines:["4","10"],lat:48.8521,lng:2.3394,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8521,2.3394"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Апрель–сентябрь: 7:30–21:30\nОктябрь–март: 8:00–17:00\nВход свободный круглый год"},
+    {icon:"🎟",title:"Вход",text:"Сад — бесплатно\nАттракционы для детей: ~3–5 € каждый\nПонни и карусели — по сезону"},
+    {icon:"💡",title:"Советы",text:"Металлические кресла перемещаются — занимайте позицию у фонтана Медичи\nОктагональный бассейн — сердце сада\nМалые Люксембургские дворец — не для посещения, но красив снаружи"},
+    {icon:"👶",title:"С детьми",text:"Парусники в аренду у большого круглого фонтана — летняя традиция с 1880-х\nКарусели, батут, пони — в сезон\nПесочницы и детские площадки в западной части"},
+  ],
+  guide:{
+    text:"Сад создан в 1612 году по приказу Марии Медичи, вдовы Генриха IV. Королева тосковала по флорентийскому саду Боболи и хотела воссоздать его в Париже. Дворец Медичи (ныне резиденция Сената Франции) и сад спроектировали итальянские мастера.\n\nПосле Революции сад стал публичным. Сенат до сих пор управляет территорией, поэтому здесь образцовый порядок. В разное время в саду работали пчеловодческая школа, яблоневый сад и теплицы с редкими видами растений — всё сохранилось по сей день.",
+    facts:["🐝 В саду есть пасека — одна из старейших в Париже, c 1856 года","⛵ Модели парусных яхт пускают по фонтану с 1880-х годов — традиция сохранилась","🏛 Дворец — резиденция Сената Франции (открывается в Дни наследия)","🍎 На западе сада — 360 яблонь с редкими сортами","🎭 Театр марионеток работает в саду с 1933 года"],
+    yt:[{t:"Люксембургский сад — прогулка и история",u:"qmX47xk2tqE"},{t:"Люксембургский сад — парковые достопримечательности",u:"8l7QuUDJp3E"},{t:"Люксембургский сад — путеводитель для туристов",u:"1VJzF0Z9p60"}],
+  }
+},
+pantheon:{
+  name:"Пантеон",nameEn:"Le Panthéon",rating:"4,6★ (68 009)",duration:"1–1,5 ч",
+  lat:48.8462,lng:2.3460,address:"Place du Panthéon, 75005 Paris",
+  wikiTitle:"Panthéon, Paris",guideImgTitle:"Pantheon Paris interior",
+  gmaps:"https://maps.google.com/?q=Pantheon,Paris",imgEmoji:"⛪",
+  transport:[
+    {icon:"🚆",walk:"5 мин",name:"RER B: Luxembourg",lines:[],lat:48.8467,lng:2.3396,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8467,2.3396"},
+    {icon:"🚇",walk:"8 мин",name:"Cardinal Lemoine",lines:["10"],lat:48.8474,lng:2.3515,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8474,2.3515"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Апрель–сентябрь: 10:00–18:30\nОктябрь–март: 10:00–18:00\nПоследний вход за 45 мин до закрытия"},
+    {icon:"🎟",title:"Билеты",text:"€13 взрослые, бесплатно до 18 лет\nParis Museum Pass принимается\nАудиогид включён в стоимость"},
+    {icon:"💡",title:"Советы",text:"Маятник Фуко на 67-метровом тросе — знаменитый эксперимент 1851 года\nКрипта: Вольтер, Руссо, Гюго, Золя, Кюри — всего 80 человек\nПортик с 22 коринфскими колоннами — копия Пантеона в Риме"},
+    {icon:"👶",title:"С детьми",text:"Маятник Фуко медленно вращается — наглядная демонстрация вращения Земли\nВысокие своды и огромное пространство — впечатляет детей\nКрипта: таинственная атмосфера, дети любят"},
+  ],
+  guide:{
+    text:"Пантеон изначально строился как церковь Святой Женевьевы — покровительницы Парижа. Строительство началось в 1758 году и завершилось в год Революции — в 1790-м. Новая власть немедленно превратила его в усыпальницу «великих людей отечества».\n\nПервым здесь похоронили Мирабо (революционный оратор), вторым — Вольтера. В 1851 году физик Леон Фуко провёл здесь знаменитый опыт с маятником, наглядно доказав вращение Земли. Маятник воссоздан в 1995 году и до сих пор качается в центральном нефе.",
+    facts:["⚖️ Маятник Фуко (1851) впервые наглядно доказал вращение Земли","💀 В криптe покоятся Вольтер, Руссо, Гюго, Золя, Мари Кюри — всего ~80 человек","👩‍🔬 Мари Кюри — первая женщина, захороненная в Пантеоне","🏛 Портик из 22 коринфских колонн скопирован с Пантеона в Риме","🔺 Надпись на фронтоне: «Великим людям — Благодарная Отчизна»"],
+    yt:[{t:"Площадь Пантеона и церковь Святой Женевьевы / Place Panthéon",u:"Lhi28VUj7Rw"},{t:"Пантеон: усыпальница великих людей Франции",u:"IJPbxyl_Yug"}],
+  }
+},
+sorbonne:{
+  name:"Сорбонна",nameEn:"Université Paris-Sorbonne",rating:"4,5★",duration:"15–20 мин",
+  lat:48.8487,lng:2.3435,address:"1 Rue Victor Cousin, 75005 Paris",
+  wikiTitle:"University of Paris",guideImgTitle:"Sorbonne chapel Paris",
+  gmaps:"https://maps.google.com/?q=Sorbonne,Paris",imgEmoji:"📚",
+  transport:[
+    {icon:"🚇",walk:"3 мин",name:"Cluny–La Sorbonne",lines:["10"],lat:48.8508,lng:2.3454,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8508,2.3454"},
+    {icon:"🚆",walk:"6 мин",name:"RER B: Luxembourg",lines:[],lat:48.8467,lng:2.3396,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8467,2.3396"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Доступность",text:"Внешний осмотр — всегда\nВнутренние дворики: иногда открыты в учебные часы\nЦерковь Сорбонны (капелла Ришельё): по особым дням"},
+    {icon:"🎟",title:"Вход",text:"Внешний осмотр — бесплатно\nВ учебное время иногда можно войти во двор\nЕжегодные Дни наследия (сентябрь) — полный доступ"},
+    {icon:"💡",title:"Советы",text:"Главный фасад на Place de la Sorbonne — хорошая точка для фото\nАмфитеатр и читальные залы закрыты для туристов\nРядом — множество антикварных книжных магазинов"},
+    {icon:"👶",title:"С детьми",text:"Рассказать о традиции учёбы с 1257 года\nРядом — кафе и пекарни Латинского квартала\nСтуденческая атмосфера квартала интересна подросткам"},
+  ],
+  guide:{
+    text:"Сорбонна основана в 1257 году капелланом Людовика IX — Робером де Сорбоном — как коллежо для бедных студентов-богословов. Постепенно она стала центром европейской науки и богословия. В её стенах преподавали Фома Аквинский и Данте.\n\nПосле Революции университет был закрыт и вновь открылся при Наполеоне в 1808 году. Капелла Сорбонны, построенная кардиналом Ришельё в 1635–42 годах, сохранилась и является одним из редчайших образцов французского барокко. В 1968 году студенческий бунт начался именно в Сорбонне.",
+    facts:["📜 Основана в 1257 году — один из старейших университетов мира","🔥 В 1968 году здесь начался знаменитый «Май 1968» — студенческая революция","⚰️ Кардинал Ришельё похоронен в капелле Сорбонны","📚 В библиотеке хранится 2 млн книг и рукописей","🌍 Здесь учились студенты из 100+ стран мира в Средние века"],
+    ytUrl:"https://www.youtube.com/results?search_query=сорбонна+история+университет+на+русском",
+  }
+},
+montparnasse:{
+  name:"Башня Монпарнас",nameEn:"Tour Montparnasse",rating:"4,4★",duration:"1 ч",
+  lat:48.8422,lng:2.3218,address:"33 Av. du Maine, 75015 Paris",
+  wikiTitle:"Tour Montparnasse",guideImgTitle:"Paris aerial view from Tour Montparnasse",
+  gmaps:"https://maps.google.com/?q=Tour+Montparnasse,Paris",imgEmoji:"🏙",
+  transport:[{icon:"🚇",walk:"1 мин",name:"Montparnasse–Bienvenüe",lines:["4","6","12","13"],lat:48.8422,lng:2.3218,gmaps:"https://www.google.com/maps/search/?api=1&query=48.8422,2.3218"}],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Пн–чт: 11:00–22:00\nПт–вс: 11:00–22:30 (летом до 23:00)\nПоследний подъём за 30 мин до закрытия"},
+    {icon:"🎟",title:"Билеты",text:"€18 взрослые, €11 дети 4–11 лет\n€15 молодёжь 12–18 лет\nOblique: крытая терраса 56 этаж + открытая крыша 59 этаж"},
+    {icon:"💡",title:"Советы",text:"Лучший вид на Эйфелеву башню — она попадает в кадр полностью\nНа Эйфелевой башне вида на Эйфелеву башню нет — здесь он есть\nОчереди заметно меньше, чем на Эйфелеву башню"},
+    {icon:"👶",title:"С детьми",text:"Лифт едет 38 секунд — 59 этажей\nОткрытая крыша — ветрено, возьмите лёгкие куртки\nВечернее Париж с огнями — впечатляет детей больше, чем днём"},
+  ],
+  guide:{
+    text:"Башня Монпарнас — единственный небоскрёб в историческом центре Парижа. Построена в 1969–1973 годах в рамках программы по модернизации квартала. После завершения строительства парижане пришли в такой ужас от нарушения панорамы города, что приняли закон, запрещающий строить здания выше 37 метров в центре.\n\nС 59-го этажа (210 метров) открывается 360-градусная панорама Парижа. Местная шутка: «Лучший вид на Париж — с Монпарнаса, потому что отсюда её не видно» — имея в виду саму башню. Кстати, вид на Эйфелеву башню отсюда действительно великолепен.",
+    facts:["🏢 Единственный небоскрёб в историческом центре — его строительство привело к запрету на здания выше 37 м","⚡ Лифт поднимается на 59 этажей за 38 секунд","😅 Известная парижская шутка: «здесь лучший вид в городе, потому что башни не видно»","📐 Высота 210 м — самое высокое здание в Иль-де-Франс","🌅 Крыша открытая — редкость для смотровых площадок Парижа"],
+    yt:[{t:"Башня Монпарнас: смотровые площадки",u:"3Lgrt2ClYRE"},{t:"Смотровая площадка башня Монпарнас / Montparnasse Tower, Paris",u:"3Uwh8h9UVJc"}],
+  }
+},
+// ── День 4 ───────────────────────────────────────
+etretat:{
+  name:"Скалы Этрета",nameEn:"Falaise d'Aval – Étretat",rating:"4,8★ (17 223)",duration:"1,5–2 ч",
+  lat:49.7034,lng:0.1996,address:"Chemin des Falaises, 76790 Étretat",
+  wikiTitle:"Étretat",guideImgTitle:"Étretat cliffs",
+  gmaps:"https://maps.google.com/?q=Etretat+falaises,France",imgEmoji:"🏔",
+  transport:[
+    {icon:"🅿️",walk:"5 мин",name:"Парковка у пляжа (Parking de la Plage)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=49.7083,0.2036"},
+    {icon:"🚌",walk:"—",name:"Автобус из Гавра: линия 24 (~1 ч)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=Etretat+bus+stop"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Доступность",text:"Тропа вдоль скал: открыта круглосуточно\nСады: апрель–октябрь, с 10:00\nПляж: всегда доступен (галька, не песок)"},
+    {icon:"🎟",title:"Цены",text:"Скалы и пляж — бесплатно\nСады Этрета (Jardins d'Étretat): €14\nПарковка у пляжа: ~€3–5 в сезон"},
+    {icon:"💡",title:"Советы",text:"Подъём на скалу Аваль: крутая тропа, ~15 мин, вид сверху феноменальный\nЛучший ракурс — с пляжа в сторону арки\nПосле скал — центр деревни: рыбный рынок, нормандские дома"},
+    {icon:"👶",title:"С детьми",text:"Подъём по тропе доступен детям от 6–7 лет\nГалечный пляж — интересный для детей\nМестные крепы и сидр — обязательно попробовать"},
+  ],
+  guide:{
+    text:"Белые меловые скалы Этрета — одно из самых фотогеничных мест Нормандии. Три арки (Аваль, Амон и Манпорт) и отдельная иголка-скала — результат миллионов лет работы моря с мягким мелом.\n\nЭтрета прославил Клод Моне: он написал здесь более 60 картин в 1880-е годы. Ги де Мопассан вырос в этих местах и описывал скалы в своих рассказах. Мори Леблан сделал Этрета родиной Арсена Люпена. Сегодня деревня — популярное место нормандских выходных для парижан.",
+    facts:["🎨 Клод Моне написал более 60 картин скал Этрета в 1880-е годы","🦅 Скала Аваль с аркой — одно из самых фотографируемых мест Франции","📖 Ги де Мопассан и Арсен Люпен Мори Леблана связаны с этим местом","⏰ Лучшее время для фото: ранее утро или час перед закатом","🌊 Галечный пляж — прибой бывает сильным, купаться осторожно"],
+    yt:[{t:"Нормандия: Этрета — скала Игла и арки",u:"NUNNl9WZvYA"},{t:"Нормандия: гуляем по городу и скалам в Этрете",u:"DqewRhsbPys"}],
+  }
+},
+// ── День 5 ───────────────────────────────────────
+omaha:{
+  name:"Омаха-Бич",nameEn:"Omaha Beach",rating:"4,7★ (6 547)",duration:"1,5–2 ч",
+  lat:49.3698,lng:-0.8590,address:"Colleville-sur-Mer, 14710 Calvados",
+  wikiTitle:"Omaha Beach",guideImgTitle:"Normandy American Cemetery",
+  gmaps:"https://maps.google.com/?q=Omaha+Beach,Colleville-sur-Mer",imgEmoji:"🪖",
+  transport:[
+    {icon:"🅿️",walk:"3 мин",name:"Парковка у мемориала (бесплатно)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=49.3627,-0.8590"},
+    {icon:"🚗",walk:"—",name:"30 мин от Байё, 45 мин от Кана",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Пляж: всегда открыт\nАмериканское кладбище: 9:00–17:00 (закрыто в Рождество и 1 января)\nМузей: 9:30–18:30 (апрель–сентябрь), 10:00–18:00 (зима)"},
+    {icon:"🎟",title:"Цены",text:"Пляж и кладбище — бесплатно\nМузей Дня Д в Байё: €9,50\nMémorial de Caen (35 км): €22 — полный контекст высадки"},
+    {icon:"💡",title:"Советы",text:"Сначала посетить кладбище (9 387 крестов), потом спуститься на пляж\nВзять аудиогид на кладбище — расставляет всё по местам\nМемориал OVERLORD на берегу: исторические фото"},
+    {icon:"👶",title:"С детьми",text:"Тема войны требует подготовки — поговорите с детьми заранее\nПляж после визита: можно просто побыть и осмыслить увиденное\nПодросткам 13+ будет особенно важно"},
+  ],
+  guide:{
+    text:"6 июня 1944 года, в день операции «Оверлорд», на этом пляже американские войска понесли наибольшие потери среди всех участков высадки. За один день погибли 2 500 американских солдат. Сектор протяжённостью 8 км был разделён на участки Easy Red, Fox Green и другие — каждый со своей историей.\n\nНад обрывом расположено Американское военное кладбище — 9 387 белых мраморных крестов, обращённых на запад, к США. Посещение кладбища — одно из самых эмоционально сильных мест Европы. Визит-центр на территории бесплатен и предоставляет полный контекст высадки.",
+    facts:["⚔️ 6 июня 1944 — крупнейшая морская десантная операция в истории","🏳️ 2 500 американцев погибли здесь только 6 июня 1944 года","✝️ 9 387 крестов на кладбище над обрывом — все обращены на запад","🎬 Фильм «Спасти рядового Райана» (1998) снимался именно здесь","🌊 Немецкие укрепления (бункеры) частично сохранились на склонах"],
+    yt:[{t:"Нормандия: 3 дня по следам Дня Д",u:"NZ9cAoH-G6M"},{t:"Высадка в Нормандии 1944 — пляж Омаха",u:"zAsqefo7E28"},{t:"Мемориальный музей Омаха-Бич, Нормандия",u:"aBpyto18sGo"}],
+  }
+},
+bayeux_tap:{
+  name:"Гобелен Байё",nameEn:"Bayeux Tapestry",rating:"4,8★",duration:"1 ч",
+  lat:49.2758,lng:-0.7036,address:"13 Rue de Nesmond, 14400 Bayeux",
+  wikiTitle:"Bayeux Tapestry",guideImgTitle:"Bayeux Tapestry detail",
+  gmaps:"https://maps.google.com/?q=Bayeux+Tapestry,Bayeux",imgEmoji:"🧵",
+  transport:[
+    {icon:"🚂",walk:"15 мин",name:"Ж/д станция Bayeux (поезда из Кана и Парижа)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=49.2744,-0.7024"},
+    {icon:"🅿️",walk:"5 мин",name:"Parking Gilles de Gouberville",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=49.2758,-0.7036"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Май–август: 9:00–19:00 (без перерыва)\nМарт, апрель, сентябрь, октябрь: 9:00–18:30\nЯнварь–февраль: 9:30–12:30, 14:00–18:00"},
+    {icon:"🎟",title:"Билеты",text:"€14,50 взрослые, €7 дети 10–18 лет\nДети до 10 лет — бесплатно\nАудиогид включён в стоимость (на русском нет, есть на многих языках)"},
+    {icon:"💡",title:"Советы",text:"Аудиогид ведёт сцена за сценой — не торопитесь\nОбщая длина 68,38 метров — смотреть последовательно\nРядом: собор Байё XI века — вход свободный"},
+    {icon:"👶",title:"С детьми",text:"Детский аудиогид (на английском, французском) — игровой формат\nСобытия как комикс — дети хорошо воспринимают\nСобор Байё рядом: красивые витражи"},
+  ],
+  guide:{
+    text:"Гобелен Байё — уникальный исторический документ и произведение искусства одновременно. Это вышитое льняное полотно длиной 68,38 метров описывает нормандское завоевание Англии в 1066 году — от предыстории до битвы при Гастингсе. Создан около 1070 года, предположительно по заказу епископа Одо, сводного брата Вильгельма Завоевателя.\n\nКанва состоит из 50 сцен с латинскими подписями. На ней изображены корабли, рыцари, лошади и битвы с невероятной для XI века детализацией. Гобелен пережил Столетнюю войну, Революцию и две Мировые войны.",
+    facts:["📜 Единственный средневековый нарратив в жанре «вышитого комикса»","⚔️ Изображает 626 персонажей, 202 лошади, 55 собак","🌊 Корабли Вильгельма на гобелене — точный источник для историков","🎖 В 1944 году нацисты пытались вывезти гобелен из Парижа, куда он был эвакуирован","🏛 Объект ЮНЕСКО с 2007 года: «Память мира»"],
+    yt:[{t:"Гобелен из Байё — 70-метровая хроника 1066 года",u:"dC9E-M2itFw"},{t:"Гобелен из Байё — история завоевания Англии",u:"CfhWCqNlp4A"}],
+  }
+},
+// ── День 6 ───────────────────────────────────────
+msm:{
+  name:"Мон-Сен-Мишель",nameEn:"Mont Saint-Michel",rating:"4,8★ (103 000+)",duration:"3–4 ч",
+  lat:48.6361,lng:-1.5115,address:"Mont Saint-Michel, 50170",
+  wikiTitle:"Mont Saint-Michel",guideImgTitle:"Mont Saint-Michel aerial",
+  gmaps:"https://maps.google.com/?q=Mont+Saint+Michel,France",imgEmoji:"🏰",
+  transport:[
+    {icon:"🅿️",walk:"—",name:"Платная парковка P1 на берегу (€15/день)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=48.6227,-1.5085"},
+    {icon:"🚌",walk:"—",name:"Бесплатный шаттл от парковки до острова (15 мин)",lines:[]},
+    {icon:"🚶",walk:"45 мин",name:"Пешком по дамбе от шаттла до ворот острова",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Аббатство: май–август 9:00–19:00, сентябрь–апрель 9:30–18:00\nОстров (деревня): всегда доступен\nЗакрыто: 1 января, 1 мая, 25 декабря"},
+    {icon:"🎟",title:"Билеты",text:"Аббатство: €13 взрослые, бесплатно до 18 лет\nДеревня у подножия: бесплатно\nАудиогид: €3 дополнительно\nПарковка: €15 весь день"},
+    {icon:"💡",title:"Советы",text:"Приезжайте как можно раньше (к 9:00) — к полудню очень людно\nПриливы высотой до 14 м — прибой идёт быстро, не заходить на отмели!\nГлавная улица (Grande Rue) торговая — уйдите в переулки для атмосферы"},
+    {icon:"👶",title:"С детьми",text:"Узкие средневековые улочки — как в сказке\nПодъём в аббатство: много ступеней, зато детям нравится\nНа закате с парковки — вид лучший (и народа меньше)"},
+  ],
+  guide:{
+    text:"Мон-Сен-Мишель — скалистый остров с аббатством, парящий над заливом. Строительство началось в VIII веке после явления архангела Михаила епископу Аврансе. Аббатство расстраивалось на протяжении пяти веков — с XI по XVI — в нескольких разных архитектурных стилях.\n\nЗалив вокруг острова — одно из мест с наибольшей разницей приливов в мире: до 14 метров. Прибой приходит со скоростью скачущей лошади. Остров связан с берегом дамбой с 1879 года. В 2014 году дамба была реконструирована так, чтобы восстановить естественное течение воды вокруг острова.",
+    facts:["🌊 Прилив до 14 м — море возвращается «со скоростью скачущей лошади»","⛪ Строительство аббатства велось 5 веков (XI–XVI в.)","🏰 В Средние века был местом паломничества и... тюрьмой одновременно","🌍 Третье по посещаемости место во Франции после Лувра и Версаля","👼 Название: в честь Архангела Михаила, явившегося епископу в 708 году"],
+    yt:[{t:"Мон-Сен-Мишель — документальный фильм",u:"fD3OzG86uGg"},{t:"Путешествие по острову Мон-Сен-Мишель, Нормандия",u:"8J39i_EwFYw"}],
+  }
+},
+// ── День 7 ───────────────────────────────────────
+chenonceau:{
+  name:"Замок Шенонсо",nameEn:"Château de Chenonceau",rating:"4,7★ (49 641)",duration:"1,5–2 ч",
+  lat:47.3248,lng:1.0700,address:"37150 Chenonceaux",
+  wikiTitle:"Château de Chenonceau",guideImgTitle:"Chenonceau castle river",
+  gmaps:"https://maps.google.com/?q=Chateau+de+Chenonceau",imgEmoji:"🏰",
+  transport:[
+    {icon:"🅿️",walk:"5 мин",name:"Парковка на территории замка (€5)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=47.3238,1.0683"},
+    {icon:"🚂",walk:"3 мин",name:"Поезд Тур–Шенонсо (1 рейс в час, 25 мин)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=47.3259,1.0708"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Апрель–сентябрь: 9:00–19:00\nОктябрь–март: 9:00–17:30–18:00 (по месяцу)\nЗакрыто: никогда — работает 365 дней"},
+    {icon:"🎟",title:"Билеты",text:"€17 взрослые, €13 дети и студенты\nДети до 7 лет — бесплатно\nВключает сад, замок, кухни, восковые фигуры, сад Катерины де Медичи"},
+    {icon:"💡",title:"Советы",text:"Галерея над рекой Шер — 60 метров, вид на воду с двух сторон\nЛучшее место для фото: мост у входа с видом на замок\nСадовый ресторан работает весь день — хорошие crepes"},
+    {icon:"👶",title:"С детьми",text:"Восковые фигуры в залах — детям интересно\nОгромный парк вокруг замка — побегать\nПрогулка на лодке по Шеру под мостом замка (в сезон)"},
+  ],
+  guide:{
+    text:"Шенонсо называют «замком дам» — им управляли и строили его в основном женщины. Возведён в 1514–1521 годах на сваях над рекой Шер. Диана де Пуатье, фаворитка Генриха II, получила замок в подарок и разбила первые сады. После смерти короля королева Катерина де Медичи отобрала замок и построила знаменитую галерею-мост.\n\nВо Вторую мировую войну замок стоял на линии демаркации: один берег — оккупированная Франция, другой — «свободная зона». Галерея над рекой позволяла переправлять беженцев и участников Сопротивления. Замок сегодня — частная собственность семьи Менье (шоколадная династия).",
+    facts:["👑 «Замок дам» — строили и управляли им почти исключительно женщины","🌉 Галерея-мост 60 м — на одном берегу оккупация, на другом свободная зона в 1940–44","🍫 Принадлежит семье Менье — создателям знаменитого шоколада","🌹 Сад Дианы де Пуатье и Катерины де Медичи — два отдельных исторических сада","🚤 Самый посещаемый замок Луары и второй во Франции после Версаля"],
+    yt:[{t:"Замок Шенонсо — Франция / Chenonceau Castle",u:"Um55Gg_lI4c"},{t:"Замок Луары Chenonceau — замок 9 великих женщин",u:"UUngVf7P1_Q"},{t:"Замок Шенонсо — история и экскурсия",u:"5w4D6Q2bF7U"}],
+  }
+},
+// ── День 8 ───────────────────────────────────────
+chambord:{
+  name:"Замок Шамбор",nameEn:"Château de Chambord",rating:"4,6★ (63 258)",duration:"2–2,5 ч",
+  lat:47.6162,lng:1.5170,address:"41250 Chambord",
+  wikiTitle:"Château de Chambord",guideImgTitle:"Chambord castle double staircase",
+  gmaps:"https://maps.google.com/?q=Chateau+de+Chambord",imgEmoji:"🏯",
+  transport:[
+    {icon:"🅿️",walk:"5 мин",name:"Парковка у замка (бесплатно для малолитражек, €5 для больших)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=47.6163,1.5137"},
+    {icon:"🚗",walk:"—",name:"45 мин от Тура, 2 ч от Парижа",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Апрель–сентябрь: 9:00–18:00\nОктябрь–март: 9:00–17:00\nЗакрыто: 1 января, 25 декабря"},
+    {icon:"🎟",title:"Билеты",text:"€14,50 взрослые, бесплатно до 18 лет (граждане ЕС)\nParis Museum Pass принимается\nАудиогид: €5 дополнительно"},
+    {icon:"💡",title:"Советы",text:"Двойная спиральная лестница: два потока не пересекаются — загадка архитектуры\nКрыша-терраса: 365 каминных труб, 440 комнат видны как на ладони\nРассвет/закат в парке: замок отражается в канале — магия"},
+    {icon:"👶",title:"С детьми",text:"Двойная лестница — дети идут наверх по одному витку, вниз по другому\nОгромный парк 5 440 га — самое большое огороженное поместье в Европе\nКонные прогулки по парку (в сезон)"},
+  ],
+  guide:{
+    text:"Шамбор — самый большой и узнаваемый замок Долины Луары. Франциск I заказал его в 1519 году как охотничий домик, но построили настоящий дворец с 440 комнатами. Архитектура объединила средневековую французскую традицию с итальянским Ренессансом — Леонардо да Винчи, работавший при дворе Франциска до своей смерти в 1519 году, мог участвовать в разработке знаменитой двойной лестницы.\n\nЗамок использовался нечасто: за свою жизнь Франциск провёл в нём лишь 72 дня. Зато Мольер написал и показал здесь «Мещанина во дворянстве» в 1670 году. Во время Второй мировой здесь хранились произведения искусства из Лувра.",
+    facts:["🌀 Двойная спираль лестницы: две дороги пересекаются, но не встречаются","🎨 Леонардо да Винчи, возможно, спроектировал лестницу (умер в год начала стройки)","🌲 5 440 га парка — самое большое огороженное угодье в Европе","🎭 Мольер показал здесь «Мещанина во дворянстве» (1670) лично королю","🏛 440 комнат, 365 каминов, 84 лестницы — числа вызывают споры учёных"],
+    yt:[{t:"Замок Шамбор — жемчужина инженерной мысли",u:"_gdhKYyqYTo"},{t:"Замки долины Луары: Шамбор",u:"ebSrNMQJlt0"},{t:"Замок влюблённого короля. Шамбор",u:"QJmhWqYUotM"}],
+  }
+},
+puydufou:{
+  name:"Пюи-дю-Фю",nameEn:"Puy du Fou",rating:"4,8★ (100 556)",duration:"полный день",
+  lat:46.8830,lng:-0.8160,address:"Les Épesses, 85590",
+  wikiTitle:"Puy du Fou",guideImgTitle:"Puy du Fou Cinéscénie",
+  gmaps:"https://maps.google.com/?q=Puy+du+Fou,France",imgEmoji:"⚔️",
+  transport:[
+    {icon:"🅿️",walk:"5 мин",name:"Большая платная парковка у входа (€8)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=46.8800,-0.8176"},
+    {icon:"🚗",walk:"—",name:"1 ч от Нанта, 3,5 ч от Парижа",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Парк: обычно 10:00–18:00 (уточнить на сайте)\nCinéscénie: пятница и суббота в 22:30\nCinéscénie длится ~1,5 ч, заканчивается около 00:00–01:00"},
+    {icon:"🎟",title:"Билеты",text:"Парк: €49–57 взрослые (зависит от сезона)\nCinéscénie: €22–37 (отдельно от парка!)\nГруппы и семейные пакеты — выгоднее онлайн\nБронировать задолго — часто раскупают"},
+    {icon:"💡",title:"Советы",text:"Cinéscénie: 2 300 добровольных актёров, 24 000 зрителей, лазеры, пиротехника\nВозьмите плед — ночью прохладно даже летом\nДнём в парке: шоу идут параллельно — надо выбирать"},
+    {icon:"👶",title:"С детьми",text:"Для детей 7+ — всё очень зрелищно и понятно\nCinéscénie ночью — дети держатся\nДневные шоу: рыцарские турниры, гладиаторы, викинги — восторг"},
+  ],
+  guide:{
+    text:"Пюи-дю-Фю — тематический парк, не имеющий аналогов в мире. Основан в 1977 году на месте средневекового замка в Вандее. Ежегодно принимает 2,3 миллиона гостей. Парк рассказывает историю французской провинции Вандея от Галлии до XX века через масштабные живые постановки.\n\nCinéscénie — вечернее шоу на открытом озере с 2 300 актёрами-добровольцами из местных деревень. Это крупнейшее ночное шоу в мире. Декорации, пиротехника, лазеры, конники, лодки — всё настоящее. Шоу идёт 75 лет по пятницам и субботам с июня по сентябрь.",
+    facts:["🎭 2 300 актёров в Cinéscénie — все местные жители-добровольцы","🏆 Пять раз получал звание «Лучший тематический парк мира»","🕯 Парк полностью без рекламы, без вывесок фаст-фуда — принципиальная позиция","⚔️ Дневные шоу: рыцарский турнир у стен замка — 400 лошадей","🌊 Шоу «Викинги» — настоящий драккар атакует со стороны озера"],
+    yt:[{t:"Самый классный парк в мире — Puy du Fou",u:"vRs0bhB9DnU"},{t:"Историко-тематический парк Пюи-дю-Фу",u:"BdsdfKIZ0M8"}],
+  }
+},
+// ── День 10 ───────────────────────────────────────
+cognac_old:{
+  name:"Старый город Коньяка",nameEn:"Vieille Ville de Cognac",rating:"4,4★",duration:"1,5–2 ч",
+  lat:45.6989,lng:-0.3296,address:"Place François 1er, 16100 Cognac",
+  wikiTitle:"Cognac, Charente",guideImgTitle:"Cognac France old town",
+  gmaps:"https://maps.google.com/?q=Vieille+Ville+Cognac,France",imgEmoji:"🥃",
+  transport:[
+    {icon:"🅿️",walk:"5 мин",name:"Place François 1er (бесплатно в центре)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=45.6989,-0.3296"},
+    {icon:"🚂",walk:"15 мин",name:"Ж/д станция Cognac (поезда из Ангулема)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=45.6968,-0.3351"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Доступность",text:"Прогулка по старому городу: всегда\nТуристический офис: пн–сб 9:00–18:00\nСредневековые улочки вдоль реки — лучшее занятие"},
+    {icon:"🎟",title:"Цены",text:"Прогулка — бесплатно\nДегустация в маленьких бутиках: от €5\nТур в Hennessy/Martell: €20–30"},
+    {icon:"💡",title:"Советы",text:"Квартал «Шаранта» у реки — самый аутентичный\nЧёрные стены от испарений коньяка — нормально, это «angelshare»\nВечером жизнь у Charente — café и рыбные ресторанчики"},
+    {icon:"👶",title:"С детьми",text:"Река Шаранта для прогулки на велосипеде\nМестное мороженое и нугат в старом городе\nПодросткам интересно — история коньяка неожиданно увлекательна"},
+  ],
+  guide:{
+    text:"Коньяк — небольшой городок (20 000 жителей) на реке Шаранта в Шаранте. Именно здесь в 1494 году родился Франциск I — будущий король Франции, строитель Шамбора и Фонтенбло. Но всемирную известность городу принёс напиток, названный его именем.\n\nМягкий климат, известняковые погреба и река, по которой удобно было перевозить бочки, сделали Коньяк центром производства бренди. Компании Hennessy (1765), Martell (1715), Rémy Martin (1724) и Courvoisier до сих пор работают здесь. Стены многих зданий чёрные от грибка, питающегося парами — это «доля ангелов» (ange's share).",
+    facts:["👑 Здесь родился король Франции Франциск I (1494)","🥃 Название напитка — от названия города, а не наоборот","🌫 «Доля ангелов»: 3% коньяка испаряется ежегодно из бочек","🦠 Чёрный грибок на домах — Baudoinia compniacensis — питается парами коньяка","🚢 Река Шаранта 300 лет служила главным торговым путём для экспорта"],
+    yt:[{t:"Коньяк: город, напиток, Хеннесси, Мартелль, Реми Мартин",u:"oclqGg30Hic"},{t:"Французский Коньяк — Франция",u:"TIOGoW3xFIg"}],
+  }
+},
+hennessy:{
+  name:"Дом Hennessy (или Martell)",nameEn:"Maison Hennessy",rating:"4,7★",duration:"1,5–2 ч",
+  lat:45.6978,lng:-0.3269,address:"1 Rue de la Richonne, 16100 Cognac",
+  wikiTitle:"Hennessy",guideImgTitle:"Hennessy cognac barrels",
+  gmaps:"https://maps.google.com/?q=Maison+Hennessy,Cognac",imgEmoji:"🥂",
+  transport:[
+    {icon:"🚶",walk:"10 мин",name:"Пешком от центра Коньяка",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=45.6978,-0.3269"},
+    {icon:"🚤",walk:"—",name:"Лодка через Шаранту — фирменный трансфер Hennessy",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Ежедневно 10:00–19:00 (летом)\nОктябрь–март: 10:00–18:00\nБронировать тур заранее — мест ограниченное число"},
+    {icon:"🎟",title:"Тур",text:"Базовый тур + дегустация: €20–25 (2 коньяка)\nPremium: €50–80 (редкие купажи)\nМузей: входит в тур\nДети: бесплатно, вместо коньяка — виноградный сок"},
+    {icon:"💡",title:"Советы",text:"Лодочный трансфер через Шаранту — включён в тур и очень атмосферен\nПредзаказ обязателен в высокий сезон (июль–август)\nMartell (основан 1715) — альтернатива, менее туристичен"},
+    {icon:"👶",title:"С детьми",text:"Детям дают тот же тур с виноградным соком\nЛодка и погреба — приключение само по себе\nМузей истории Hennessy хорошо показывает процесс"},
+  ],
+  guide:{
+    text:"Hennessy основал ирландский офицер на службе французской короны Ричард Хеннесси в 1765 году. Сегодня это крупнейший производитель коньяка в мире — около 50% мирового рынка. Основная торговля идёт в Китай и США.\n\nТур включает посещение погребов, где в дубовых бочках хранятся купажи разных лет, и переправу на лодке через Шаранту. Дегустационная линейка — от VS (выдержка от 2 лет) до XO (от 10 лет) и Paradis (50+ лет). Самый дорогой Hennessy — «Richard Hennessy» — стоит €3 000 за бутылку.",
+    facts:["🇮🇪 Основан ирландцем на французской королевской службе в 1765 году","🌍 Производит ~50% всего мирового коньяка","🚤 Лодочный трансфер через реку — фирменная фишка тура","⏳ В погребах хранятся купажи возрастом до 100 лет","💰 Richard Hennessy — €3 000/бутылка; Paradis — €450/бутылка"],
+    yt:[{t:"Как делают коньяк Хеннесси и что такое доля ангелов",u:"O61euPr5R8I"},{t:"КАК ДЕЛАЮТ КОНЬЯК HENNESSY Х.О. | Путешествие",u:"RXEWUVXKe6k"}],
+  }
+},
+// ── День 11 ───────────────────────────────────────
+dune_pilat:{
+  name:"Дюна Пила",nameEn:"Dune du Pilat",rating:"4,8★ (11 854)",duration:"1,5–2 ч",
+  lat:44.5888,lng:-1.2112,address:"Route de Biscarrosse, 33115 La Teste-de-Buch",
+  wikiTitle:"Dune of Pilat",guideImgTitle:"Dune du Pilat aerial view",
+  gmaps:"https://maps.google.com/?q=Dune+du+Pilat,France",imgEmoji:"🏖",
+  transport:[
+    {icon:"🅿️",walk:"5 мин",name:"Платная парковка у дюны (€5–8 в сезон)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=44.5850,-1.2138"},
+    {icon:"🚌",walk:"—",name:"Автобус 601 из Аркашона (в сезон)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=44.6586,-1.1689"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Доступность",text:"Дюна открыта круглосуточно и круглый год\nПарковка открыта 7:00–21:00 (в сезон)\nРассвет и закат — лучшее время (меньше людей)"},
+    {icon:"🎟",title:"Цены",text:"Дюна — бесплатно\nПарковка: €5–8 в июле–августе\nКафе и аттракционы у подножия — в сезон"},
+    {icon:"💡",title:"Советы",text:"Подъём 100+ метров — возьмите воду, уходит 15–20 мин\nС вершины: сосновый лес Ланды — нескончаемый\nС вершины в сторону океана — бордо-пляж и атлантические волны\nЛучший вид на закате — золотой свет на песке"},
+    {icon:"👶",title:"С детьми",text:"Бежать вниз по склону — любимое занятие всех детей\nТёплый песок и океан прямо за дюной\nДети легко поднимаются — интереснее взрослых"},
+  ],
+  guide:{
+    text:"Дюна Пила — крупнейшая песчаная дюна в Европе: 2,9 км в длину, 500 м в ширину и 110 метров в высоту. Каждый год она перемещается вглубь континента на 1–5 метров — поглощая сосновый лес. Поглощённые ею деревья иногда появляются из песка на северном склоне.\n\nДюна образовалась около 4 000 лет назад в результате накопления песка с атлантического побережья. В XIX веке правительство пыталось укрепить её посадками сосен, но дюна движется сильнее. Вид с вершины включает Атлантический океан, Аркашонский залив и бесконечный сосновый лес Ланды.",
+    facts:["📏 Крупнейшая песчаная дюна Европы: 110 м высотой, 2,9 км длиной","🌲 Ежегодно «поглощает» несколько метров соснового леса","⏳ Возраст ~4 000 лет — одна из старейших дюн Европы","🏄 За дюной — дикий атлантический пляж с мощным прибоем для сёрфинга","🌅 Закат с вершины дюны — один из «100 видов, которые нужно увидеть»"],
+    yt:[{t:"Дюна Пила — русский гид в Бордо Роман Татаров",u:"ZROyio8QoDM"},{t:"Аркашон: Дюна Пила — чудо света",u:"drxjE7GFtEU"},{t:"Аркашон — Дюна Пила, туры в Бордо",u:"64-pRqpgLBk"}],
+  }
+},
+arcachon:{
+  name:"Аркашонский залив",nameEn:"Bassin d'Arcachon",rating:"4,7★",duration:"45 мин – 1 ч",
+  lat:44.6586,lng:-1.1689,address:"Jetée Thiers, 33120 Arcachon",
+  wikiTitle:"Bay of Arcachon",guideImgTitle:"Arcachon bay oysters",
+  gmaps:"https://maps.google.com/?q=Arcachon+bay,France",imgEmoji:"🦪",
+  transport:[
+    {icon:"🚂",walk:"15 мин",name:"Поезд из Бордо (TER, 50 мин)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=44.6622,-1.1736"},
+    {icon:"🅿️",walk:"5 мин",name:"Parking du Casino (у набережной)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=44.6622,-1.1736"},
+  ],
+  cards:[
+    {icon:"🕘",title:"Набережная",text:"Открыта круглосуточно\nУстричные домики: 9:00–13:00 и 15:00–19:00\nПаромы на остров Кап-Ферре: с 9:00"},
+    {icon:"🎟",title:"Цены",text:"Прогулка по набережной — бесплатно\nУстрицы: дюжина ~€8–15 (у устричника)\nПром на Île aux Oiseaux: ~€12\nВелопрокат вдоль залива: ~€10/ч"},
+    {icon:"💡",title:"Советы",text:"Гжан-Местра (20 мин на авто) — столица устриц; там дешевле и атмосфернее\nАркашон: вилла Зимний сезон (Belle Epoque архитектура) — обязательно\nПроменад вдоль Allée de la Chapelle — сосновый парк"},
+    {icon:"👶",title:"С детьми",text:"Лодочная прогулка по заливу — дети обожают\nМорские котики и чайки у причала\nПляж на южной стороне города — песчаный, пологий"},
+  ],
+  guide:{
+    text:"Аркашонский залив — внутренняя лагуна площадью 180 км², укрытая от Атлантики полуостровом Кап-Ферре. Здесь выращивают более 8 000 тонн устриц ежегодно — около 20% всего французского производства. Устричные домики у воды — часть пейзажа и местной идентичности.\n\nГород Аркашон возник как курорт в 1857 году — братья Перейра провели сюда железную дорогу от Бордо и построили первые виллы. «Зимний квартал» с виллами в стиле шале — уникальный архитектурный памятник, сохранившийся в первозданном виде.",
+    facts:["🦪 Производит 20% всех французских устриц — около 8 000 тонн в год","🚂 Стал курортом в 1857 году после прихода железной дороги","🏠 «Зимний квартал» — Belle Époque виллы в сосновом лесу на холме","⛵ Традиционные плоскодонки «pinasse» — деревянные лодки для добычи устриц","🌊 Залив — детский рай: тихая вода, пологий пляж, тёплые воды"],
+    yt:[{t:"Аркашон и Кап-Ферре: море, устрицы и красивые французы",u:"ALJCUIaYC00"},{t:"Аркашон: пляж, устрицы, вино, отдых",u:"Elsc8-HGPaE"}],
+  }
+},
+// ── День 12 ───────────────────────────────────────
+gujan:{
+  name:"Гжан-Местра — устричный порт",nameEn:"Gujan-Mestras Port Ostréicole",rating:"4,5★",duration:"45 мин",
+  lat:44.6378,lng:-1.0686,address:"Port de Larros, 33470 Gujan-Mestras",
+  wikiTitle:"Gujan-Mestras",guideImgTitle:"Gujan Mestras oyster huts",
+  gmaps:"https://maps.google.com/?q=Port+de+Larros,Gujan-Mestras",imgEmoji:"🦪",
+  transport:[
+    {icon:"🅿️",walk:"2 мин",name:"Парковка у порта (бесплатно утром)",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=44.6289,-1.0645"},
+    {icon:"🚗",walk:"—",name:"20 мин от Аркашона по D650",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Устричники: обычно 9:00–13:00 и 15:00–19:00\nПорт активен с раннего утра\nЛучшее время: до 11:00 (самый свежий улов)"},
+    {icon:"🎟",title:"Цены",text:"Дюжина устриц: €6–10 у производителя\nГалеты (crepes с морепродуктами): €8–12\nВино под устриц: бутылка Entre-Deux-Mers ~€5\nЛимон и хлеб: часто бесплатно от устричников"},
+    {icon:"💡",title:"Советы",text:"7 портов в Гжан-Местра — лучший: Larros и Meyran\nУстрицы №3 — средние; №1 — мелкие; №5 — очень крупные\nСеда на деревянных лавках прямо у воды"},
+    {icon:"👶",title:"С детьми",text:"Мини-поезд по берегу залива в сезон\nДети обычно пробуют устриц с интересом\nПесчаные отмели рядом — можно погулять"},
+  ],
+  guide:{
+    text:"Гжан-Местра — «столица устриц» Аркашонского залива. Здесь семь устричных портов с деревянными хижинами (cabanes), покрытыми разноцветной черепицей. Традиция выращивания устриц в этих водах восходит к XIX веку. Устрицу здесь не ловят — выращивают на специальных столах в воде залива от 3 до 5 лет.\n\nУ каждой cabane своя специализация и традиционный рецепт. Лучшая гастрономическая инвестиция — купить дюжину прямо у производителя, взять бокал местного белого вина и съесть тут же, глядя на залив. Разница с устрицами в ресторане — разительная.",
+    facts:["🦪 «Столица устриц» Аркашонского залива — семь устричных портов","⏳ Устрицу выращивают 3–5 лет прежде чем продать","🎨 Cabanes — разноцветные хижины у воды: визитная карточка Гжан-Местра","🌊 Вода залива нагревается до +22°C летом — идеально для моллюсков","🥂 Традиция: устрица + Muscadet или Entre-Deux-Mers = местный обед"],
+    yt:[{t:"Бордо — вино, шато, устрицы и океан с дюной",u:"5_K9W8uYXX0"}],
+  }
+},
+coutet:{
+  name:"Château Coutet — Сотерн",nameEn:"Château Coutet, Barsac",rating:"4,8★",duration:"1–1,5 ч",
+  lat:44.5758,lng:-0.3292,address:"Château Coutet, 33720 Barsac",
+  wikiTitle:"Château Coutet",guideImgTitle:"Sauternes wine château",
+  gmaps:"https://maps.google.com/?q=Chateau+Coutet,Barsac",imgEmoji:"🍷",
+  transport:[
+    {icon:"🅿️",walk:"2 мин",name:"Парковка на территории замка",lines:[],gmaps:"https://www.google.com/maps/search/?api=1&query=44.5758,-0.3292"},
+    {icon:"🚗",walk:"—",name:"45 мин от Бордо по А62",lines:[]},
+  ],
+  cards:[
+    {icon:"🕘",title:"Часы работы",text:"Пн–пт 9:00–12:00 и 14:00–17:00\nПо предварительной записи (обязательно!)\nВ выходные — только по записи заранее"},
+    {icon:"🎟",title:"Дегустация",text:"Тур + дегустация: €10–20 (уточнять при записи)\nКоллекционные бутылки: от €30–150\nЧасто продают со скидкой от погреба"},
+    {icon:"💡",title:"Советы",text:"Записаться за 2–3 недели заранее: chateau-coutet.com\nСотерн: очень сладкое белое вино — не путать с обычным Бордо\nПодходит как десертное вино и к сырам (рокфор — идеально)"},
+    {icon:"👶",title:"С детьми",text:"Детям предложат виноградный сок\nВиноградники и старинный замок — красивое место для прогулки\nРасстояние от Аркашона: 45 мин (крюк по дороге в Пуатье)"},
+  ],
+  guide:{
+    text:"Château Coutet — один из старейших замков Сотерна, датируемый XIII–XIV веком. В 1855 году он получил статус Premier Cru Supérieur — высшую классификацию среди белых вин Бордо. Сотерн — сладкое белое вино из винограда, поражённого «благородной плесенью» (Botrytis cinerea), которая концентрирует сахар и создаёт уникальный вкус.\n\nВиноград собирают вручную, виноградину за виноградиной, в несколько проходов по мере созревания плесени. Из 100 кг винограда получается лишь 25 литров вина — в 4 раза меньше обычного. Вкус: мёд, абрикос, ваниль, долгое послевкусие.",
+    facts:["🏅 Premier Cru Supérieur Classé 1855 — высшая классификация среди сотернов","🍇 Из 100 кг винограда — лишь 25 л вина (против 75 л у обычного вина)","🦠 «Благородная гниль» Botrytis — грибок, концентрирующий сахар в ягоде","🏰 Замок датируется XIII–XIV веком — один из старейших в регионе","🍷 Идеальная пара: Сотерн + рокфор — классика французской кухни"],
+    yt:[{t:"СОТЕРН — легендарное десертное вино из Бордо",u:"WgX0JWVHrm8"},{t:"Сотерн: благородная гниль — десертное вино из Бордо",u:"zJMLymr013Q"}],
+  }
+}
+};
+
+/* ═══════════════════════════════════════════════════
+   MAIN DATA
+═══════════════════════════════════════════════════ */
+const stops = [
+  { n:1, id:"paris",    name:"Париж",            lat:48.8566, lng:2.3522,  label:"Дни 1–4 и 14–17" },
+  { n:2, id:"etretat",  name:"Этрета",            lat:49.7066, lng:0.2035,  label:"День 5" },
+  { n:3, id:"bayeux",   name:"Байё / Омаха-Бич", lat:49.3700, lng:-0.8650, label:"День 6" },
+  { n:4, id:"msm",      name:"Мон-Сен-Мишель",   lat:48.6361, lng:-1.5115, label:"День 7" },
+  { n:5, id:"tours",    name:"Тур",               lat:47.3900, lng:0.6892,  label:"День 8" },
+  { n:6, id:"chambord", name:"Шамбор",            lat:47.6162, lng:1.5170,  label:"День 9 утро" },
+  { n:7, id:"puydufou", name:"Пюи-дю-Фю",         lat:46.8830, lng:-0.8160, label:"Дни 9–10" },
+  { n:8, id:"cognac",   name:"Коньяк",            lat:45.6989, lng:-0.3296, label:"День 11" },
+  { n:9, id:"arcachon", name:"Аркашон",           lat:44.6586, lng:-1.1689, label:"Дни 12–13" },
+  { n:10,id:"poitiers", name:"Пуатье",            lat:46.5802, lng:0.3404,  label:"День 13 ночь" },
+];
+const routeOrder = ["paris","etretat","bayeux","msm","tours","chambord","puydufou","cognac","arcachon","poitiers","paris"];
+
+const attractions = [
+  { name:"Лувр",                    lat:48.8606, lng:2.3376, day:1 },
+  { name:"Нотр-Дам",                lat:48.8530, lng:2.3499, day:1 },
+  { name:"Эйфелева башня",          lat:48.8584, lng:2.2945, day:2 },
+  { name:"Триумфальная арка",       lat:48.8738, lng:2.2950, day:2 },
+  { name:"Люксембургский сад",      lat:48.8462, lng:2.3372, day:3 },
+  { name:"Falaise d'Aval",          lat:49.7034, lng:0.1996, day:5 },
+  { name:"Омаха-Бич",               lat:49.3698, lng:-0.8590,day:6 },
+  { name:"Замок Шенонсо",           lat:47.3248, lng:1.0700, day:8 },
+  { name:"Дюна Пила",               lat:44.5888, lng:-1.2112,day:12},
+  { name:"Château Coutet (Сотерн)", lat:44.5758, lng:-0.3292,day:13},
+];
+
+function place(name, rating, duration, desc, detailId){
+  return {name,rating,duration,desc,detailId};
+}
+
+const regions = [
+  { label:"Париж",                      icon:"🗼", days:[1,2,3,4] },
+  { label:"Нормандия",                  icon:"⚓", days:[5,6,7]    },
+  { label:"Долина Луары · Пюи-дю-Фю",  icon:"🏰", days:[8,9,10]   },
+  { label:"Коньяк · Аркашон · Пуатье", icon:"🍇", days:[11,12,13] },
+  { label:"Возвращение",                icon:"✈",  days:[14,15,16,17] },
+];
+
+const days = [
+  { d:1, date:"08.08", dow:"сб", stop:"paris", title:"Париж: центр", region:"paris",
+    places:[
+      place("Лувр","4,7★ (369 021)","2–2,5 ч","крупнейший музей мира — смотрим выборочно; билеты онлайн заранее","louvre"),
+      place("Нотр-Дам-де-Пари + Остров Сите","4,7★","1 ч","готический собор, восстановлен после пожара 2019; открыт с декабря 2024","notredame"),
+      place("Сад Тюильри","4,6★ (117 993)","45 мин","парадный парк между Лувром и площадью Согласия; бесплатно","tuileries"),
+    ],
+    notesAfter:["Все точки в 10–15 мин ходьбы вдоль Сены. Хорошо начать с Лувра с 9:00 — с утра заметно меньше народа."]
+  },
+  { d:2, date:"09.08", dow:"вс", stop:"paris", title:"Champs-Élysées · Эйфелева башня", region:"paris",
+    places:[
+      place("Обелиск Луксора (пл. Согласия)","4,7★","10–15 мин","египетский обелиск XIX века, подарок Египта Франции","concorde"),
+      place("Авеню Елисейских Полей","4,7★ (6 309)","1–1,5 ч","главный проспект Парижа — магазины, кафе, архитектура","champs"),
+      place("Триумфальная арка","4,7★ (292 827)","30–45 мин","памятник наполеоновских побед; можно подняться наверх","arc_triomphe"),
+      place("Марсово поле + Эйфелева башня","4,6★ (222 186)","1,5–2,5 ч","подъём на башню + 1–1,5 ч с очередью — бронировать онлайн","eiffel"),
+    ]
+  },
+  { d:3, date:"10.08", dow:"пн", stop:"paris", title:"Латинский квартал · Монпарнас", region:"paris",
+    places:[
+      place("Люксембургский сад","4,7★ (126 415)","45 мин – 1 ч","любимый парк парижан, рядом с Пантеоном","luxembourg"),
+      place("Пантеон","4,6★ (68 009)","1–1,5 ч","усыпальница Вольтера, Гюго, Кюри; вид с купола","pantheon"),
+      place("Сорбонна","4,5★","15–20 мин","один из старейших университетов Европы — внешний осмотр","sorbonne"),
+      place("Тур Монпарнас","4,4★","1 ч","обзорная площадка — лучший вид на Эйфелеву башню","montparnasse"),
+      place("Опц.: Мулен Руж / блошиный рынок Saint-Ouen","4,2–4,4★","1,5–2 ч","по оставшимся силам"),
+    ]
+  },
+  { d:4, date:"11.08", dow:"вт", stop:"paris", title:"Париж · запасной день", region:"paris",
+    notesAfter:["План дня уточняется. Можно повторить понравившееся, доездить то, что не успели, или взять день на отдых."]
+  },
+  { d:5, date:"12.08", dow:"ср", stop:"etretat", title:"Получение авто · Этрета",
+    km:"219 км", time:"2ч41",
+    info:"Получение авто 09:00 · агентство в Париже",
+    transfer:"Выезд 10:00 → Этрета · 219 км · 2ч41 → прибытие 12:41",
+    places:[
+      place("Falaise d'Aval — Скалы Этрета","4,8★ (17 223)","1,5–2 ч","белые меловые скалы с естественной аркой и иглой","etretat"),
+    ]
+  },
+  { d:6, date:"13.08", dow:"чт", stop:"bayeux", title:"Байё · Омаха-Бич",
+    km:"144 км", time:"1ч43",
+    transfer:"Выезд 09:30 → Байё · 144 км · 1ч43 → прибытие 11:13",
+    places:[
+      place("Омаха-Бич","4,7★ (6 547)","1,5–2 ч","пляж высадки союзников 6 июня 1944 (День Д)","omaha"),
+      place("Гобелен Байё","4,8★","1 ч","средневековый ковёр 70 м — завоевание Англии Вильгельмом","bayeux_tap"),
+    ]
+  },
+  { d:7, date:"14.08", dow:"пт", stop:"msm", title:"Мон-Сен-Мишель",
+    km:"112 км", time:"1ч24",
+    transfer:"Выезд 09:30 → Мон-Сен-Мишель · 112 км · 1ч24 → прибытие 10:54",
+    places:[
+      place("Мон-Сен-Мишель","4,8★ (103 000+)","3–4 ч","остров-аббатство XI–XIII вв., объект ЮНЕСКО","msm"),
+    ],
+    notesAfter:["Въезд на остров запрещён. Парковка на берегу + шаттл (~45 мин пешком) — учесть в расписании."]
+  },
+  { d:8, date:"15.08", dow:"сб", stop:"tours", title:"Тур · Замок Шенонсо",
+    km:"280 км", time:"3ч03",
+    transfer:"Выезд 09:00 → Тур · 280 км · 3ч03 → прибытие 12:03",
+    pre:"После обеда — замок в 25 км от Тура:",
+    places:[
+      place("Замок Шенонсо","4,7★ (49 641)","1,5–2 ч","«дамский замок» над рекой Шер — самый посещаемый после Версаля","chenonceau"),
+    ],
+    notesAfter:["Суббота — вечером в Пюи-дю-Фю стартует Cinéscénie (только пт/сб)."]
+  },
+  { d:9, date:"16.08", dow:"вс", stop:"puydufou", title:"Шамбор · Пюи-дю-Фю · Cinéscénie",
+    km:"244 км", time:"2ч45",
+    pre:"Утро — замок, затем переезд:",
+    places:[ place("Замок Шамбор","4,6★ (63 258)","2–2,5 ч","крупнейший замок Луары; двойная спиральная лестница","chambord") ],
+    transfer:"Выезд из Шамбора ~12:00 → Пюи-дю-Фю · 244 км · ~2ч45 → прибытие ~14:45",
+    places2:[ place("Пюи-дю-Фю — вечер + Cinéscénie","4,8★ (100 556)","с заселения до ~01:00","шоу Cinéscénie 22:30 — билет отдельно, бронировать заранее","puydufou") ],
+    notesAfter:["Блуа в ~30 мин от Шамбора — можно заехать при запасе времени."]
+  },
+  { d:10, date:"17.08", dow:"пн", stop:"puydufou", title:"Пюи-дю-Фю — весь день в парке",
+    places:[ place("Пюи-дю-Фю — дневная программа","4,8★ (100 556)","6–8 ч","исторические шоу, костюмированные постановки, аттракционы","puydufou") ]
+  },
+  { d:11, date:"18.08", dow:"вт", stop:"cognac", title:"Переезд в Коньяк",
+    km:"~190 км", time:"~2ч",
+    transfer:"Выезд 10:00 → Коньяк · ~190 км · ~2ч → прибытие ~12:00",
+    places:[
+      place("Старый город Коньяка","—","1,5–2 ч","средневековые улочки, виноградники, река Шаранта","cognac_old"),
+      place("Дом Hennessy или Martell","4,7★","1,5 ч","дегустация и тур по производству — запись заранее","hennessy"),
+    ]
+  },
+  { d:12, date:"19.08", dow:"ср", stop:"arcachon", title:"Аркашон · Дюна Пила",
+    km:"~200 км", time:"~2ч",
+    transfer:"Выезд 09:30 → Аркашон · ~200 км · ~2ч → прибытие ~11:30",
+    places:[
+      place("Дюна Пила","4,8★ (11 854)","1,5–2 ч","110 м — крупнейшая песчаная дюна Европы; лучше на закате","dune_pilat"),
+      place("Аркашонский залив","4,7★","45 мин","прогулка по набережной; устрицы у лодочных домиков","arcachon"),
+    ]
+  },
+  { d:13, date:"20.08", dow:"чт", stop:"poitiers", title:"Аркашон → Пуатье", warn:true,
+    km:"317 км", time:"3ч08",
+    pre:"Утром — рынок и устрицы, затем длинный переезд:",
+    places:[
+      place("Гжан-Местра","—","45 мин","«столица устриц» — устричные домики у воды","gujan"),
+      place("LES HALLES D'ARCACHON","4,6★","45 мин","крытый рынок; морепродукты, местные деликатесы"),
+      place("Château Coutet (Сотерн)","4,8★","1–1,5 ч","дегустация сладкого белого Сотерн","coutet"),
+    ],
+    transfer:"⚠ Выезд ~13:00 → Пуатье · 317 км · 3ч08 → прибытие ~16:08",
+  },
+  { d:14, date:"21.08", dow:"пт", stop:"paris", title:"Пуатье → Париж", warn:true,
+    km:"341 км", time:"3ч30",
+    transfer:"⚠ Выезд из Пуатье 07:00 → Париж · 341 км · 3ч30 → прибытие ~10:30",
+    notesAfter:["Возвращение авто в Париже. Дальше — без машины, до вылета живём в городе."]
+  },
+  { d:15, date:"22.08", dow:"сб", stop:"paris", title:"Париж · свободный день", region:"paris",
+    notesAfter:["Запасной день на то, что не успели, или повторно по любимым местам."]
+  },
+  { d:16, date:"23.08", dow:"вс", stop:"paris", title:"Париж · свободный день", region:"paris",
+    notesAfter:["Последний вечер в Париже."]
+  },
+  { d:17, date:"24.08", dow:"пн", stop:"paris", title:"Вылет в Стамбул", warn:true,
+    notesAfter:["Вылет из Парижа днём/вечером, ночь в Стамбуле, утром 25.08 — рейс в Москву."]
+  },
+];
+
+const openQuestions = [
+  { t:"План на 4-й парижский день (11.08)", d:"запасной день — чем заполнить, решаем отдельно" },
+  { t:"Точное время вылета Париж → Стамбул 24.08", d:"пока известно «днём/вечером» — от него зависит утренний распорядок дня 17" },
+  { t:"Жильё по маршруту",                    d:"не забронировано нигде — Мон-Сен-Мишель, Пюи-дю-Фю и Аркашон в высокий сезон разбирают быстро" },
+  { t:"Билет на Cinéscénie",                  d:"продаётся отдельно от входа в парк; бронировать заранее; шоу только пт и сб в 22:30" },
+  { t:"Аренда авто: класс и автокресло",      d:"на 5 человек нужен минивэн; автокресло для 7-летнего обязательно по французскому закону" },
+  { t:"Парковка у Мон-Сен-Мишель",            d:"въезд на остров запрещён — платная парковка на берегу, шаттлы включены; учесть ~45 мин на переход" },
+  { t:"Онлайн-билеты: Лувр и Эйфелева",      d:"в августе огромные живые очереди — бронировать онлайн с фиксированным временем" },
+  { t:"Платные дороги и топливо",             d:"заложить ~250–350 € на бензин и toll по всему маршруту" },
+];
+
+/* ═══════════════════════════════════════════════════
+   CALENDAR
+═══════════════════════════════════════════════════ */
+const calData = [
+  // row 1: Aug 3–9
+  [ {date:"03",dow:"Пн",day:null,type:"inactive"},
+    {date:"04",dow:"Вт",day:null,type:"inactive"},
+    {date:"05",dow:"Ср",day:null,type:"inactive"},
+    {date:"06",dow:"Чт",day:null,type:"inactive"},
+    {date:"07",dow:"Пт",day:null,type:"inactive"},
+    {date:"08",dow:"Сб",day:1,type:"paris"},
+    {date:"09",dow:"Вс",day:2,type:"paris"} ],
+  // row 2: Aug 10–16
+  [ {date:"10",dow:"Пн",day:3, type:"paris"},
+    {date:"11",dow:"Вт",day:4, type:"paris"},
+    {date:"12",dow:"Ср",day:5, type:"norm"},
+    {date:"13",dow:"Чт",day:6, type:"norm"},
+    {date:"14",dow:"Пт",day:7, type:"norm"},
+    {date:"15",dow:"Сб",day:8, type:"norm"},
+    {date:"16",dow:"Вс",day:9, type:"norm"} ],
+  // row 3: Aug 17–23
+  [ {date:"17",dow:"Пн",day:10,type:"norm"},
+    {date:"18",dow:"Вт",day:11,type:"norm"},
+    {date:"19",dow:"Ср",day:12,type:"norm"},
+    {date:"20",dow:"Чт",day:13,type:"warn"},
+    {date:"21",dow:"Пт",day:14,type:"warn"},
+    {date:"22",dow:"Сб",day:15,type:"paris"},
+    {date:"23",dow:"Вс",day:16,type:"paris"} ],
+  // row 4: Aug 24–30
+  [ {date:"24",dow:"Пн",day:17,type:"warn"},
+    {date:"25",dow:"Вт",day:null,type:"inactive"},
+    {date:"26",dow:"Ср",day:null,type:"inactive"},
+    {date:"27",dow:"Чт",day:null,type:"inactive"},
+    {date:"28",dow:"Пт",day:null,type:"inactive"},
+    {date:"29",dow:"Сб",day:null,type:"inactive"},
+    {date:"30",dow:"Вс",day:null,type:"inactive"} ]
+];
+
+(function buildCal(){
+  const nav = document.getElementById("cal-nav");
+  // Month labels
+  const mrow = document.createElement("div");
+  mrow.className = "cal-month-row";
+  const ml1 = document.createElement("div"); ml1.className = "cal-mlabel"; ml1.textContent = "Август";
+  mrow.appendChild(ml1);
+  nav.appendChild(mrow);
+
+  calData.forEach(row => {
+    const rDiv = document.createElement("div");
+    rDiv.className = "cal-row";
+    row.forEach(c => {
+      const cell = document.createElement("div");
+      cell.className = "cal-cell " + c.type;
+      cell.innerHTML = `<div class="cal-dow">${c.dow}</div><div class="cal-date">${c.date}</div>`;
+      if (c.day) {
+        cell.onclick = () => {
+          const el = document.getElementById("day-" + c.day);
+          if (el){ el.open = true; el.scrollIntoView({behavior:"smooth",block:"start"}); }
+        };
+      }
+      rDiv.appendChild(cell);
+    });
+    nav.appendChild(rDiv);
+  });
+})();
+
+/* ═══════════════════════════════════════════════════
+   TIMELINE
+═══════════════════════════════════════════════════ */
+const timeline = document.getElementById("timeline");
+const regionDayMap = {};
+regions.forEach(r => r.days.forEach(d => regionDayMap[d] = r));
+
+function placeLi(p){
+  const li = document.createElement("li");
+  const hasDetail = !!p.detailId;
+  if (hasDetail) li.className = "has-detail";
+
+  const ptxt = document.createElement("span");
+  ptxt.className = "ptext";
+  ptxt.innerHTML =
+    `<span class="pname">${p.name}</span>` +
+    (p.rating && p.rating !== "—" ? ` <span class="prating">— ${p.rating}</span>` : "") +
+    `<span class="pdur"> ⏱ ${p.duration}</span>` +
+    `<span class="pdesc">${p.desc}</span>`;
+  li.appendChild(ptxt);
+
+  if (hasDetail){
+    const more = document.createElement("span");
+    more.className = "pmore"; more.textContent = "›";
+    li.appendChild(more);
+    li.onclick = () => openDetail(p.detailId);
+    // Swipe right support
+    let sx = 0;
+    li.addEventListener("touchstart", e=>{ sx = e.touches[0].clientX; },{passive:true});
+    li.addEventListener("touchend", e=>{
+      if (e.changedTouches[0].clientX - sx > 55) openDetail(p.detailId);
+    },{passive:true});
+  }
+  return li;
+}
+
+let lastRegIdx = -1;
+days.forEach(day => {
+  const reg = regionDayMap[day.d];
+  if (reg){
+    const rIdx = regions.indexOf(reg);
+    if (rIdx !== lastRegIdx){
+      lastRegIdx = rIdx;
+      const lbl = document.createElement("div");
+      lbl.className = "region-label";
+      lbl.textContent = reg.icon + " " + reg.label;
+      timeline.appendChild(lbl);
+    }
+  }
+  const det = document.createElement("details");
+  det.className = "day"; det.id = "day-" + day.d;
+
+  const metaParts = [];
+  if (day.km)   metaParts.push(day.km);
+  if (day.time) metaParts.push(day.time + " в пути");
+
+  const numClass = "day-num" + (day.warn?" warn":day.region==="paris"?" paris":"");
+  const sum = document.createElement("summary");
+  sum.innerHTML = `
+    <div class="${numClass}">${day.d}</div>
+    <div class="day-head">
+      <div class="day-date">${day.date} · ${day.dow}</div>
+      <div class="day-title">${day.title}</div>
+      ${metaParts.length ? `<div class="day-meta">${metaParts.join(" · ")}</div>` : ""}
+    </div>
+    <div class="chev">▾</div>`;
+  det.appendChild(sum);
+
+  const body = document.createElement("div"); body.className = "day-body";
+  if (day.info)     body.innerHTML += `<p class="info-line">${day.info}</p>`;
+  if (day.pre)      body.innerHTML += `<p class="pre-line">${day.pre}</p>`;
+  if (day.transfer) body.innerHTML += `<p class="transfer-line">${day.transfer}</p>`;
+
+  if (day.places?.length){
+    const ul = document.createElement("ul"); ul.className = "places";
+    day.places.forEach(p => ul.appendChild(placeLi(p)));
+    body.appendChild(ul);
+  }
+  if (day.places2?.length){
+    const ul2 = document.createElement("ul"); ul2.className = "places";
+    day.places2.forEach(p => ul2.appendChild(placeLi(p)));
+    body.appendChild(ul2);
+  }
+  if (day.notesAfter){
+    day.notesAfter.forEach(n => {
+      const p = document.createElement("p"); p.className = "note-after"; p.textContent = n;
+      body.appendChild(p);
+    });
+  }
+  det.appendChild(body);
+  timeline.appendChild(det);
+});
+document.getElementById("day-1").open = true;
+
+/* Open questions */
+const openq = document.getElementById("openq");
+openQuestions.forEach(q => {
+  const div = document.createElement("div"); div.className = "qcard";
+  div.innerHTML = `<b>${q.t}</b><span>${q.d}</span>`;
+  openq.appendChild(div);
+});
+
+/* ═══════════════════════════════════════════════════
+   MAIN MAP
+═══════════════════════════════════════════════════ */
+let map = null;
+try { map = L.map("map",{scrollWheelZoom:false}).setView([47.5,0.5],6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map); } catch(e) { document.getElementById("map").innerHTML='<p style="text-align:center;padding:40px;color:#999;font-size:13px">Карта недоступна — проверьте подключение</p>'; }
+
+function numIcon(n,cls){
+  return L.divIcon({className:"",html:`<div class="num-marker ${cls||""}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+}
+function dotIcon(){
+  return L.divIcon({className:"",html:`<div class="dot-marker"></div>`,iconSize:[10,10],iconAnchor:[5,5]});
+}
+
+if(map){
+  const byId = {};
+  stops.forEach(s => byId[s.id]=s);
+  L.polyline(routeOrder.map(id=>[byId[id].lat,byId[id].lng]),{color:"#8C1C13",weight:2.5,opacity:.55,dashArray:"5,8"}).addTo(map);
+  const bounds=[];
+  stops.forEach(s => {
+    const cls = s.id==="poitiers"?"warn":s.id==="paris"?"paris":"";
+    const m = L.marker([s.lat,s.lng],{icon:numIcon(s.n,cls)}).addTo(map);
+    bounds.push([s.lat,s.lng]);
+    const fd = days.find(d=>d.stop===s.id);
+    m.bindPopup(`<div class="pop-title">${s.n}. ${s.name}</div><div class="pop-sub">${s.label}</div>${fd?`<a class="pop-link" href="#day-${fd.d}">Открыть день →</a>`:""}`);
+  });
+  attractions.forEach(a => {
+    const m = L.marker([a.lat,a.lng],{icon:dotIcon()}).addTo(map);
+    m.bindPopup(`<div class="pop-title">${a.name}</div><div class="pop-sub">День ${a.day}</div><a class="pop-link" href="#day-${a.day}">Открыть день →</a>`);
+  });
+  const home = L.marker([48.8379055,2.3520152],{icon:L.divIcon({className:"",html:`<div class="home-marker">🏠</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);
+  home.bindPopup(`<div class="pop-title">Квартира в Париже</div><div class="pop-sub">15 rue de la Collégiale, 75005 Paris</div><a class="pop-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=48.8379055,2.3520152">Открыть в Google Maps →</a>`);
+  document.addEventListener("click", e => {
+    const link = e.target.closest(".pop-link");
+    if (!link) return;
+    const id = link.getAttribute("href").slice(1);
+    const det = document.getElementById(id);
+    if (det){ det.open=true; map.closePopup(); }
+  });
+  map.fitBounds(bounds,{padding:[28,28]});
+}
+
+/* ═══════════════════════════════════════════════════
+   DETAIL PANEL
+═══════════════════════════════════════════════════ */
+let detailMap = null;
+let dragStartY = 0;
+let dragStartTranslate = 0;
+
+const overlay = document.getElementById("detail-overlay");
+const panel   = document.getElementById("detail-panel");
+
+// Drag-to-close — only when panel is scrolled to top and dragging downward
+panel.addEventListener("touchstart", e => {
+  const onHandle = !!e.target.closest(".detail-drag");
+  const atTop = panel.scrollTop <= 2;
+  if (!onHandle && !atTop) { dragStartY = -1; return; }
+  dragStartY = e.touches[0].clientY;
+  dragStartTranslate = 0;
+  panel.style.transition = "none";
+},{passive:true});
+panel.addEventListener("touchmove", e => {
+  if (dragStartY < 0) return;
+  const dy = e.touches[0].clientY - dragStartY;
+  if (dy > 0 && panel.scrollTop <= 2){
+    panel.style.transform = `translateY(${dy}px)`;
+    dragStartTranslate = dy;
+  } else {
+    dragStartY = -1; // user scrolling upward — abandon drag
+    panel.style.transform = "";
+  }
+},{passive:true});
+panel.addEventListener("touchend", () => {
+  if (dragStartY < 0) return;
+  panel.style.transition = "";
+  if (dragStartTranslate > 90) closeDetail();
+  else panel.style.transform = "";
+  dragStartY = -1;
+  dragStartTranslate = 0;
+});
+
+function handleOverlayClick(e){
+  if (e.target === overlay) closeDetail();
+}
+
+function closeDetail(){
+  overlay.classList.remove("open");
+  panel.style.transform = "";
+  document.body.style.overflow = "";
+  if (detailMap){ detailMap.remove(); detailMap = null; }
+}
+
+async function fetchWikiThumb(title){
+  try{
+    const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=700&origin=*`;
+    const r = await fetch(url);
+    const d = await r.json();
+    const pages = d.query.pages;
+    const pg = Object.values(pages)[0];
+    return pg.thumbnail?.source || null;
+  }catch(e){ return null; }
+}
+
+function openDetail(id){
+  const data = placeDetailsData[id];
+  if (!data) return;
+
+  // Basic fields
+  document.getElementById("detail-name").textContent    = data.name;
+  document.getElementById("detail-name-en").textContent = data.nameEn;
+  document.getElementById("detail-rating").textContent  = data.rating;
+  document.getElementById("detail-dur").textContent     = "⏱ " + data.duration;
+  document.getElementById("detail-addr").textContent    = data.address;
+  document.getElementById("detail-gmaps").href          = data.gmaps;
+
+  // Image
+  const img = document.getElementById("detail-img");
+  const ph  = document.getElementById("detail-img-ph");
+  img.className = "detail-img loading";
+  ph.textContent = data.imgEmoji || "🏛";
+  ph.style.display = "flex";
+  fetchWikiThumb(data.wikiTitle).then(src => {
+    if (src){ img.src = src; img.onload = ()=>{ img.className = "detail-img"; ph.style.display = "none"; }; }
+  });
+
+  // Transport — each entry is a link to Google Maps
+  const metroEl = document.getElementById("detail-metro");
+  metroEl.innerHTML = "";
+  const transArr = data.transport || data.metro || [];
+  transArr.forEach(m => {
+    const a = document.createElement("a");
+    a.className = "metro-stop-link";
+    a.href = m.gmaps || (m.lat ? `https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}` : data.gmaps);
+    a.target = "_blank"; a.rel = "noopener";
+    const ic = m.icon || "🚶";
+    a.innerHTML = `<span class="metro-walk">${ic} ${m.walk||""}</span><span class="metro-sname">${m.name}</span>`;
+    if (m.lines && m.lines.length) {
+      const linesDiv = document.createElement("div"); linesDiv.className = "metro-lines";
+      m.lines.forEach(ln => {
+        const badge = document.createElement("span"); badge.className = "mline";
+        badge.style.background = METRO_COLORS[ln]||"#999";
+        badge.style.color = METRO_TEXT[ln]||"#fff";
+        badge.textContent = ln;
+        linesDiv.appendChild(badge);
+      });
+      a.appendChild(linesDiv);
+    }
+    metroEl.appendChild(a);
+  });
+
+  // Info cards — vertical blocks
+  const cardsEl = document.getElementById("detail-cards");
+  cardsEl.innerHTML = "";
+  data.cards.forEach(c => {
+    const card = document.createElement("div"); card.className = "info-card";
+    card.innerHTML = `<div class="ic-icon">${c.icon}</div><div class="ic-title">${c.title}</div><div class="ic-text">${c.text.replace(/\n/g,"<br>")}</div>`;
+    cardsEl.appendChild(card);
+  });
+
+  // Tourist guide
+  const guideEl = document.getElementById("detail-guide");
+  guideEl.innerHTML = "";
+  if (data.guide){
+    const g = data.guide;
+    const sec = document.createElement("div");
+    sec.className = "guide-section";
+    // secondary photo
+    const gimg = document.createElement("img");
+    gimg.className = "guide-img hidden"; gimg.alt = "";
+    sec.appendChild(gimg);
+    if (data.guideImgTitle){
+      fetchWikiThumb(data.guideImgTitle).then(src=>{ if(src){gimg.src=src; gimg.className="guide-img";} });
+    }
+    // title + text
+    const gtitle = document.createElement("div"); gtitle.className="guide-section-title"; gtitle.textContent="Гид для туристов";
+    sec.appendChild(gtitle);
+    const txt = document.createElement("p"); txt.className="guide-text";
+    txt.innerHTML = g.text.replace(/\n/g,"<br><br>");
+    sec.appendChild(txt);
+    // facts
+    const fl = document.createElement("div"); fl.className="guide-facts";
+    g.facts.forEach(f=>{ const d=document.createElement("div"); d.className="guide-fact"; d.textContent=f; fl.appendChild(d); });
+    sec.appendChild(fl);
+    // youtube links
+    const ytSVG=`<svg width="20" height="14" viewBox="0 0 20 14" fill="none" style="flex-shrink:0"><rect width="20" height="14" rx="3" fill="#FF0000"/><path d="M8 10V4l6 3-6 3z" fill="white"/></svg>`;
+    if(g.yt&&g.yt.length){const list=document.createElement("div");list.className="guide-yt-list";g.yt.forEach(v=>{const a=document.createElement("a");a.className="guide-yt";a.href="https://www.youtube.com/watch?v="+v.u;a.target="_blank";a.rel="noopener";a.innerHTML=ytSVG+`<span>${v.t}</span>`;list.appendChild(a);});sec.appendChild(list);}else if(g.ytUrl){const yt=document.createElement("a");yt.className="guide-yt";yt.href=g.ytUrl;yt.target="_blank";yt.rel="noopener";yt.innerHTML=ytSVG+` Видеогид на YouTube`;sec.appendChild(yt);}
+    guideEl.appendChild(sec);
+  }
+
+  // Open
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+
+  // Mini map (init after transition)
+  setTimeout(()=>{
+    if (typeof L === 'undefined') return;
+    if (detailMap){ detailMap.remove(); detailMap = null; }
+    const mapEl = document.getElementById("detail-map");
+    detailMap = L.map(mapEl,{zoomControl:false,scrollWheelZoom:false,attributionControl:false}).setView([data.lat,data.lng],15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18}).addTo(detailMap);
+
+    // Place marker
+    const placeIcon = L.divIcon({className:"",html:`<div class="num-marker" style="background:var(--burgundy);font-size:14px;">★</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+    L.marker([data.lat,data.lng],{icon:placeIcon}).addTo(detailMap).bindPopup(data.name).openPopup();
+
+    // Transport markers
+    (data.transport || data.metro || []).forEach(m => {
+      const mIcon = L.divIcon({className:"",
+        html:`<div style="background:${METRO_COLORS[m.lines[0]]||"#1D4E89"};color:${METRO_TEXT[m.lines[0]]||"#fff"};border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:Inter,sans-serif;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">${m.lines[0]}M</div>`,
+        iconSize:[20,20],iconAnchor:[10,10]});
+      if (m.lat && m.lng){
+        L.marker([m.lat,m.lng],{icon:mIcon}).bindPopup(m.name).addTo(detailMap);
+        L.polyline([[data.lat,data.lng],[m.lat,m.lng]],{color:"#6E6A64",weight:2,dashArray:"4,5",opacity:.7}).addTo(detailMap);
+      }
+    });
+    detailMap.invalidateSize();
+  },280);
+}
+</script>
+</body>
+</html>
