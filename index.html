@@ -1454,6 +1454,14 @@ function openDetail(id){
     detailMap.invalidateSize();
   },280);
 }
+
+/* Deep-link: открыть карточку по #place=<id> */
+function openDetailByHash(){
+  const m = location.hash.match(/^#place=([\w]+)/);
+  if (m && placeDetailsData[m[1]]) openDetail(m[1]);
+}
+window.addEventListener("hashchange", openDetailByHash);
+window.addEventListener("load", openDetailByHash);
 </script>
 </body>
 </html>
