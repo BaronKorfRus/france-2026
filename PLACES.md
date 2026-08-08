@@ -1,0 +1,28 @@
+# Точки интереса
+
+- [Лувр](places/louvre.md)
+- [Нотр-Дам + Остров Сите](places/notredame.md)
+- [Сад Тюильри](places/tuileries.md)
+- [Обелиск Луксора](places/concorde.md)
+- [Авеню Елисейских Полей](places/champs.md)
+- [Триумфальная арка](places/arc_triomphe.md)
+- [Эйфелева башня](places/eiffel.md)
+- [Люксембургский сад](places/luxembourg.md)
+- [Пантеон](places/pantheon.md)
+- [Сорбонна](places/sorbonne.md)
+- [Башня Монпарнас](places/montparnasse.md)
+- [Скалы Этрета](places/etretat.md)
+- [Омаха-Бич](places/omaha.md)
+- [Гобелен Байё](places/bayeux_tap.md)
+- [Мон-Сен-Мишель](places/msm.md)
+- [Замок Шенонсо](places/chenonceau.md)
+- [Замок Шамбор](places/chambord.md)
+- [Пюи-дю-Фю](places/puydufou.md)
+- [Старый город Коньяка](places/cognac_old.md)
+- [Дом Hennessy (или Martell)](places/hennessy.md)
+- [Дюна Пила](places/dune_pilat.md)
+- [Аркашонский залив](places/arcachon.md)
+- [Гжан-Местра — устричный порт](places/gujan.md)
+- [Château Coutet — Сотерн](places/coutet.md)
+
+Формат: в каждом файле заполняйте известные поля, остальное заполню сам (координаты, id и т.д.).
